@@ -1,4 +1,4 @@
-import { ALBUM, STORY, MADE, TOOLS, MORE_COLLABORATORS, TRACKS } from "./tracks.js";
+import { ALBUM, STORY, MADE, TOOLS, MORE_COLLABORATORS, DEMO_NOTE, TRACKS } from "./tracks.js";
 import { Deck } from "./audio.js";
 import { HeroSignal, Cassette } from "./visuals.js";
 import { playTapeIntro } from "./intro.js";
@@ -20,12 +20,18 @@ playTapeIntro($(".hero-art"));
 const cassette = new Cassette($(".cassette"), deck);
 const seek = $("[data-seek]");
 let seeking = false;
+let storyShown = -1;
 
-// Turns [text](https://address) in a story line into a link. Everything else stays plain text.
+// Turns [text](https://address) into a link, and [text](media/demos/file.mp3) into a link that plays in the deck.
+// Everything else stays plain text.
 function withLinks(line) {
-  return line.split(/(\[[^\]]+\]\(https:\/\/[^)\s]+\))/).filter(Boolean).map((part) => {
-    const m = part.match(/^\[([^\]]+)\]\((https:\/\/[^)\s]+)\)$/);
-    return m ? Object.assign(document.createElement("a"), { href: m[2], textContent: m[1], target: "_blank", rel: "noopener" }) : part;
+  return line.split(/(\[[^\]]+\]\((?:https:\/\/|media\/)[^)\s]+\))/).filter(Boolean).map((part) => {
+    const m = part.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/);
+    if (!m) return part;
+    const a = Object.assign(document.createElement("a"), { href: m[2], textContent: m[1] });
+    if (m[2].startsWith("media/")) a.dataset.recording = m[2];
+    else Object.assign(a, { target: "_blank", rel: "noopener" });
+    return a;
   });
 }
 
@@ -35,6 +41,7 @@ function renderStatic() {
     : "Coming soon";
   setText("[data-release]", release);
   setText("[data-domain]", ALBUM.domain);
+  setText("[data-demo-note]", DEMO_NOTE);
   $("[data-links]").replaceChildren(...ALBUM.links.map(({ name, url }) => {
     const li = document.createElement("li");
     li.append(Object.assign(document.createElement("a"), { href: url, textContent: name, rel: "noopener" }));
@@ -91,7 +98,7 @@ function fitLabel(el) {
 function renderTrack() {
   const t = deck.track;
   setText("[data-now-number]", pad(t.number));
-  setText("[data-now-title]", deck.demo ? `${fullTitle(t)} · original demo` : fullTitle(t));
+  setText("[data-now-title]", deck.recording ? `${fullTitle(t)} · ${deck.recording.label}` : fullTitle(t));
   setText("[data-duration]", clock(t.seconds));
   setText("[data-label-title]", t.mix ? `${t.title} · ${t.mix}` : t.title);
   fitLabel($("[data-label-title]"));
@@ -111,12 +118,20 @@ function renderTrack() {
   $("[data-liner-written-row]").hidden = !t.written;
   setText("[data-liner-written]", t.written);
   // A blank line in the story starts a new paragraph. Songs without a story yet show a placeholder.
-  const story = t.story.trim();
-  $("[data-liner-story-text]").replaceChildren(...(story ? story.split(/\n\s*\n/) : [STORY_PLACEHOLDER]).map((text) =>
-    Object.assign(document.createElement("p"), { textContent: text.trim(), className: story ? "" : "is-placeholder" })));
+  // Kept as it is while the track stays the same, so a recording link does not lose the keyboard focus.
+  if (storyShown !== deck.index) {
+    storyShown = deck.index;
+    const story = t.story.trim();
+    $("[data-liner-story-text]").replaceChildren(...(story ? story.split(/\n\s*\n/) : [STORY_PLACEHOLDER]).map((text) => {
+      const p = Object.assign(document.createElement("p"), { className: story ? "" : "is-placeholder" });
+      p.append(...withLinks(text.trim()));
+      return p;
+    }));
+  }
   const demo = $('[data-action="demo"]');
-  demo.hidden = !t.demo;
-  demo.textContent = deck.demo ? "Back to the new version" : "Hear the original demo";
+  demo.hidden = !t.demo && !deck.recording;
+  $("[data-demo-note]").hidden = !t.demo;
+  demo.textContent = deck.recording ? "Back to the new version" : "Hear the original demo";
 
   $$("[data-track]").forEach((b) => (Number(b.dataset.track) === deck.index ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current")));
   setText("[data-mini-title]", `${pad(t.number)} · ${fullTitle(t)}`);
@@ -161,7 +176,7 @@ const actions = {
   rewind: () => deck.seekBy(-SEEK_STEP),
   forward: () => deck.seekBy(SEEK_STEP),
   flip: () => deck.load(TRACKS.findIndex((t) => t.side !== deck.track.side), deck.playing),
-  demo: () => (deck.demo ? deck.load(deck.index, true) : deck.playDemo()),
+  demo: () => (deck.recording ? deck.load(deck.index, true) : deck.playRecording(deck.track.demo, "original demo")),
 };
 
 document.addEventListener("click", (event) => {
@@ -169,6 +184,12 @@ document.addEventListener("click", (event) => {
   if (action) {
     if (action.classList.contains("key")) deck.clunk();
     actions[action.dataset.action]();
+    return;
+  }
+  const recording = event.target.closest("[data-recording]");
+  if (recording && !event.metaKey && !event.ctrlKey && !event.shiftKey) {
+    event.preventDefault();
+    deck.playRecording(recording.dataset.recording, recording.textContent);
     return;
   }
   const track = event.target.closest("[data-track]");
@@ -216,7 +237,7 @@ deck.addEventListener("loadedmetadata", () => {
   setStatus("");
 });
 deck.addEventListener("error", () => setStatus("This song could not be loaded. Check your connection, then press play to try again."));
-deck.addEventListener("demoended", () => deck.load(deck.index, false));
+deck.addEventListener("recordingended", () => deck.load(deck.index, false));
 deck.addEventListener("albumended", () => {
   deck.load(0, false);
   renderPlayState();

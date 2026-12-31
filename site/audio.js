@@ -11,12 +11,12 @@ export class Deck extends EventTarget {
     super();
     this.tracks = tracks;
     this.index = 0;
-    this.demo = false;
+    this.recording = null; // { src, label } while an old recording of the track plays instead of the album version
     this.age = 0;
     this.audio = new Audio();
     this.audio.preload = "metadata";
     this.audio.crossOrigin = "anonymous";
-    this.audio.addEventListener("ended", () => (this.demo ? this.dispatch("demoended") : this.next(true)));
+    this.audio.addEventListener("ended", () => (this.recording ? this.dispatch("recordingended") : this.next(true)));
     for (const type of ["play", "pause", "timeupdate", "loadedmetadata", "error"]) {
       this.audio.addEventListener(type, () => this.dispatch(type));
     }
@@ -41,16 +41,15 @@ export class Deck extends EventTarget {
 
   load(index, play) {
     this.index = (index + this.tracks.length) % this.tracks.length;
-    this.demo = false;
+    this.recording = null;
     this.audio.src = this.track.src;
     this.dispatch("track");
     if (play) this.play();
   }
 
-  playDemo() {
-    if (!this.track.demo) return;
-    this.demo = true;
-    this.audio.src = this.track.demo;
+  playRecording(src, label) {
+    this.recording = { src, label };
+    this.audio.src = src;
     this.dispatch("track");
     this.play();
   }

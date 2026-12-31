@@ -161,7 +161,7 @@ export class Cassette {
 
   sideProgress() {
     const track = this.deck.track;
-    if (this.deck.demo) return 0.5;
+    if (this.deck.recording) return 0.5;
     const now = Math.min(this.deck.audio.currentTime || 0, track.seconds);
     return (track.sideStart + now) / this.sides[track.side].total;
   }

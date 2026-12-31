@@ -1,6 +1,8 @@
 // Album content for the Human Core site. Edit the text here; the page reads everything from this file.
 // Optional track fields: `written` (for example "1991"), hidden when empty, and `story` (a short story about the
-// song, shown on the card; a blank line starts a new paragraph). A song without a story shows a placeholder.
+// song, shown on the card; a blank line starts a new paragraph). A song without a story shows a placeholder. A story can have links:
+// [text](https://address) opens a page, and [text](media/demos/file.mp3) plays a recording in the cassette player.
+// build-media.sh gets every media/demos file named in this file from the blog.
 
 export const ALBUM = {
   artist: "Human Core",
@@ -39,6 +41,9 @@ export const TOOLS = [
 
 // The page lists everyone in the song credits below. Add people here who are not in a song credit.
 export const MORE_COLLABORATORS = ["Danny Wahlin"];
+
+// Shown under the demo button.
+export const DEMO_NOTE = "Many of the demos were recorded at home, so expect some rough edges.";
 
 // The original recordings, by song title. Every mix of a song gets the same "Hear the original demo" button.
 // The files come from https://blog.codewithdan.com/trading-keyboards-for-keyboards/ (see build-media.sh).
@@ -83,6 +88,9 @@ export const TRACKS = [
     story: "" },
   { title: "No More DLL Hell", seconds: 197.6, music: [DAN, "Spike Xavier"], lyrics: [DAN, "Spike Xavier"],
     story: "" },
+  // The 1988 radio interviews, ready to paste into this story. The links play in the cassette player:
+  //   [KKFR interview](media/demos/family-of-friends-kkfr.mp3)
+  //   [Y95 interview](media/demos/family-of-friends-y95.mp3)
   { title: "Family of Friends", seconds: 302, music: [DAN], lyrics: ["Marla Renfro"],
     story: "" },
   { title: "Turn Around", mix: "Techno Mix", seconds: 319.6, music: [DAN], lyrics: [DAN],
