@@ -64,7 +64,7 @@ const DEMOS = {
 
 // Songs whose original recording is an early concept. Their button says "Hear the original song concept", and the
 // others say "Hear the original demo".
-const CONCEPTS = ["Turn Around"];
+const CONCEPTS = ["Turn Around", "Love and Caring", "Please Tell Me Why", "Hard to Say Goodbye"];
 
 const DAN = "Dan Wahlin";
 
