@@ -18,7 +18,7 @@ export const ALBUM = {
 // Write a link as [text](https://address).
 export const STORY = [
   "The songs existed long before the name. In fact, one of the songs on the album was written in 1985.",
-  "[Dan Wahlin](https://x.com/danwahlin) wrote and recorded them in the '80s, '90s, and 2000s, some with friends. Then he left them alone.",
+  "[Dan Wahlin](https://x.com/danwahlin) wrote and recorded them in the '80s, '90s, and 2000s, some with friends. Then he got busy with life and left them alone.",
   "Years later he returned and ran them through AI and some custom processes he built.",
   "Not to replace what was already there, but to surface something that had been at the core all along.",
   "It took a lot of work, but AI is what made this album possible. But without [the songs](https://blog.codewithdan.com/trading-keyboards-for-keyboards/), AI would have had nothing personal to build on.",
