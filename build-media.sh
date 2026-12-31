@@ -21,6 +21,9 @@ sips -s format png -Z 256 "$ART/album-cover-art-no-text.png" --out "$OUT/icon.pn
 # The opening animation: the art without the head tape, and when each part of the tape appears.
 uv run --quiet --no-project --with opencv-python-headless --with scikit-image --with scipy --with numpy \
   python "$ROOT/tools/tape-intro.py" "$OUT/cover-art.jpg" "$OUT/cover-art-notape.jpg" "$OUT/tape-map.png"
+# The wall and the table behind the cover art, continued to the full width of the page.
+uv run --quiet --no-project --with opencv-python-headless --with numpy \
+  python "$ROOT/tools/wide-scene.py" "$OUT/cover-art-notape.jpg" "$OUT/scene.webp" "$OUT/scene-small.webp"
 
 # The site plays the songs as NN.mp3, in album order.
 rm -f "$OUT"/audio/*.mp3(N)
@@ -47,4 +50,6 @@ for d in $demos; do
   gain="$(awk -v a="$ALBUM_LUFS" -v i="$lufs" 'BEGIN {g = a - i; print (g < 0 ? g : 0)}')"
   ffmpeg -v error -y -i "$tmp/$name" -map 0:a -map_metadata -1 -af "volume=${gain}dB" -c:a libmp3lame -b:a 192k "$OUT/demos/$name"
 done
+# The loudness of each recording, for the moving pictures on phones.
+uv run --quiet --no-project --with numpy python "$ROOT/tools/levels.py" "$OUT"
 echo "Built $OUT: $count songs and ${#demos} demos"

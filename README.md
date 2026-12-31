@@ -9,13 +9,17 @@ It is a static site with no build step and no framework. The `site` folder is th
 | `site/tracks.js` | All the text: release date, store links, story, steps, tools, people, and the track list with song stories |
 | `site/app.js`, `site/audio.js` | The page, the player, and the time dial that makes a song sound like an old cassette |
 | `site/visuals.js`, `site/intro.js` | The live voice wave, the cassette, and the opening animation |
-| `build-media.sh`, `tools/` | Prepare the artwork, songs, and demos in `site/media` |
+| `build-media.sh`, `tools/` | Prepare the artwork, songs, demos, and loudness data in `site/media` |
 
 ## Songs and artwork
 
 The songs, original demos, and artwork are in `site/media`, so the site publishes straight from this repo. Every push to `main` that changes `site` publishes it to GitHub Pages (`.github/workflows/pages.yml`).
 
 To update them after a master or the artwork changes, run `zsh build-media.sh` on a computer that has the masters, then commit the changes. It needs macOS, [uv](https://docs.astral.sh/uv/), and [FFmpeg](https://ffmpeg.org/). To use other folders, set `MP3` (the numbered masters) and `ART` (the source artwork). Git keeps every old version of a song, so commit a song only when it is final.
+
+## Phones
+
+Phones stop Web Audio when the screen turns off. So on touch devices the songs play straight from an audio element, and they keep playing with the screen off. The moving pictures use loudness data that `tools/levels.py` makes in advance. The time dial needs Web Audio, so a song can stop with the screen off while the dial is above zero.
 
 ## Run it
 

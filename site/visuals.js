@@ -14,13 +14,19 @@ const CORE = { u: 0.535, v: 0.375 };
 // and from the top of the head to the bottom of the cassette. Below it is only the floor.
 const CONTENT = { u0: 0.1, u1: 0.74, v0: 0.21, v1: 0.89 };
 const HEAD_CENTER_U = 0.51;
+// The wide backdrop, in the same units: the art's wall and table, continued past its edges (tools/wide-scene.py).
+const SCENE = { u0: -1.7, u1: 2.7, v0: -0.3, v1: 1.6 };
 
 export class HeroSignal {
-  constructor(canvas, deck, { art, text }) {
+  constructor(canvas, deck, { art, scene, text }) {
     this.canvas = canvas;
     this.ctx = canvas.getContext("2d");
     this.deck = deck;
     this.art = art;
+    this.scene = scene;
+    // Shown when it has loaded, so it fades in and never appears in pieces.
+    const loaded = () => scene.classList.add("is-loaded");
+    scene.decode().then(loaded, () => {});
     this.text = text;
     this.hero = canvas.parentElement;
     this.level = 0;
@@ -56,12 +62,17 @@ export class HeroSignal {
     const oy = top + (room - (c.v1 - c.v0) * s) / 2 - c.v0 * s;
     Object.assign(this, { s, ox, oy });
     Object.assign(this.art.style, { width: `${s}px`, height: `${s}px`, translate: `${ox}px ${oy}px` });
-    this.hero.style.setProperty("--art-x", `${ox + HEAD_CENTER_U * s}px`);
-    this.hero.style.setProperty("--art-y", `${oy + 0.55 * s}px`);
+    const b = SCENE;
+    Object.assign(this.scene.style, {
+      width: `${(b.u1 - b.u0) * s}px`,
+      height: `${(b.v1 - b.v0) * s}px`,
+      translate: `${ox + b.u0 * s}px ${oy + b.v0 * s}px`,
+    });
     this.hero.style.setProperty("--art-s", `${s}px`);
     this.hero.style.setProperty("--core-x", `${ox + CORE.u * s}px`);
     this.hero.style.setProperty("--core-y", `${oy + CORE.v * s}px`);
     this.art.classList.add("is-ready");
+    this.scene.classList.add("is-ready");
     this.hero.querySelector(".wordmark")?.classList.add("is-ready");
   }
 

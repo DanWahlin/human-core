@@ -62,24 +62,37 @@ button { font: inherit; color: inherit; }
   display: grid;
   grid-template-rows: auto 1fr auto;
   padding: clamp(1.25rem, 4vw, 2.5rem);
-  /* A navy glow the colour of the art's own backdrop, so the art's feathered edges have nothing to show against.
-     HeroSignal in visuals.js sets --art-x, --art-y, and --art-s when it places the art. */
-  background: radial-gradient(circle calc(var(--art-s, 60vh) * .95) at var(--art-x, 50%) var(--art-y, 45%), #0a1529, #070d1c 45%, var(--night) 100%);
+  background: var(--night);
   height: 100svh;
   min-height: 560px;
   isolation: isolate;
   overflow: hidden;
 }
+/* The wall and the table, across the full width. HeroSignal in visuals.js lines it up with the art on top of it. */
+.hero-scene {
+  position: absolute;
+  left: 0; top: 0;
+  z-index: -4;
+  max-width: none;
+  /* Only a very wide and short window can show the ends of the scene. */
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  opacity: 0;
+  transform: scale(1.04);
+  transform-origin: 50% 42.1%; /* the centre of the art, so both settle together */
+  transition: opacity .8s ease, transform 3s cubic-bezier(.2, .7, .2, 1);
+}
+.hero-scene.is-loaded { opacity: 1; }
+.hero-scene.is-ready { transform: none; }
 /* The cover art, placed and sized by HeroSignal so the head and cassette fit above the title, centred on it. */
 .hero-art {
   position: absolute;
   left: 0; top: 0;
   z-index: -3;
   background: url("media/cover-art.jpg") center / cover no-repeat;
-  /* Soft oval fade, intersected with a fade at each edge, so no edge of the square is ever visible. */
-  -webkit-mask-image: radial-gradient(ellipse 58% 55% at 50% 56%, #000 60%, transparent), linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(transparent, #000 14%, #000 90%, transparent);
-  -webkit-mask-composite: source-in, source-in;
-  mask-image: radial-gradient(ellipse 58% 55% at 50% 56%, #000 60%, transparent), linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(transparent, #000 14%, #000 90%, transparent);
+  /* The edges fade into the scene behind, which shows the same wall and table. The fade ends before the head and the wave. */
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 78%, transparent), linear-gradient(transparent, #000 12%, #000 92%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent, #000 14%, #000 78%, transparent), linear-gradient(transparent, #000 12%, #000 92%, transparent);
   mask-composite: intersect;
   opacity: 0;
   transform: scale(1.04);
@@ -97,7 +110,7 @@ html.tape-intro .hero-signal, html.tape-intro .wordmark { opacity: 0; transition
   position: absolute;
   inset: 0;
   z-index: -2;
-  background: linear-gradient(180deg, rgba(4, 7, 15, .45) 0%, transparent 18%, transparent 62%, rgba(4, 7, 15, .85) 100%);
+  background: linear-gradient(180deg, rgba(4, 7, 15, .4) 0%, transparent 18%, transparent 66%, rgba(4, 7, 15, .6) 84%, var(--night) 100%);
   pointer-events: none;
 }
 .hero-signal { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
@@ -499,6 +512,6 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border-radius
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .beat, .remained, .people li, .made-steps li { transition: none; }
-  .hero-art, .wordmark { transition: none; transform: none; }
+  .hero-art, .hero-scene, .wordmark { transition: none; transform: none; }
   .is-playing [aria-current="true"] .eq i { animation: none; height: 70%; }
 }

@@ -31,7 +31,7 @@ function readPlace() {
 const place = readPlace();
 
 const deck = new Deck(TRACKS, place.index);
-const hero = new HeroSignal($(".hero-signal"), deck, { art: $(".hero-art"), text: $(".hero-bottom") });
+const hero = new HeroSignal($(".hero-signal"), deck, { art: $(".hero-art"), scene: $(".hero-scene"), text: $(".hero-bottom") });
 playTapeIntro($(".hero-art"));
 const cassette = new Cassette($(".cassette"), deck);
 const seek = $("[data-seek]");
@@ -287,6 +287,7 @@ age.addEventListener("input", () => {
   age.setAttribute("aria-valuetext", ageLabel(v));
   document.body.style.setProperty("--age", v / 100);
 });
+age.addEventListener("change", () => deck.applyAge());
 age.setAttribute("aria-valuetext", ageLabel(0));
 
 // The saved position waits here until the song's length is known.
