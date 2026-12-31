@@ -11,7 +11,8 @@ const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const pad = (n) => String(n).padStart(2, "0");
 const clock = (s) => (Number.isFinite(s) ? `${Math.floor(s / 60)}:${pad(Math.floor(s % 60))}` : "0:00");
-const fullTitle = (t) => (t.mix ? `${t.title} (${t.mix})` : t.title);
+const songTitle = (t) => (t.feat ? `${t.title} (feat. ${t.feat})` : t.title);
+const fullTitle = (t) => (t.mix ? `${songTitle(t)} (${t.mix})` : songTitle(t));
 const setText = (sel, text) => $$(sel).forEach((el) => (el.textContent = text));
 
 const deck = new Deck(TRACKS);
@@ -55,7 +56,7 @@ function renderStatic() {
       button.type = "button";
       button.dataset.track = t.number - 1;
       button.innerHTML = `<span class="t-num">${pad(t.number)}</span><span class="t-name"></span><span class="t-len">${clock(t.seconds)}</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>`;
-      $(".t-name", button).textContent = t.title;
+      $(".t-name", button).textContent = songTitle(t);
       if (t.mix) $(".t-name", button).append(Object.assign(document.createElement("small"), { textContent: t.mix }));
       li.append(button);
       return li;
@@ -115,7 +116,7 @@ function renderTrack() {
   setText("[data-now-number]", pad(t.number));
   setText("[data-now-title]", deck.recording ? `${fullTitle(t)} · ${deck.recording.label}` : fullTitle(t));
   setText("[data-duration]", clock(t.seconds));
-  setText("[data-label-title]", t.mix ? `${t.title} · ${t.mix}` : t.title);
+  setText("[data-label-title]", t.mix ? `${songTitle(t)} · ${t.mix}` : songTitle(t));
   fitLabel($("[data-label-title]"));
   setText("[data-side-letter]", t.side);
   setText("[data-label-track]", pad(t.number));
@@ -124,7 +125,7 @@ function renderTrack() {
   $('[data-action="flip"]').setAttribute("aria-label", `Flip to side ${other}`);
 
   setText("[data-liner-kicker]", `Side ${t.side} · Track ${pad(t.number)}`);
-  setText("[data-liner-title]", t.title);
+  setText("[data-liner-title]", songTitle(t));
   const mix = $("[data-liner-mix]");
   mix.hidden = !t.mix;
   mix.textContent = t.mix;

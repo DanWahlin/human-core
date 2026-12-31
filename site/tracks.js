@@ -1,6 +1,6 @@
 // Album content for the Human Core site. Edit the text here; the page reads everything from this file.
 // The song stories are in STORIES. Optional track fields: `written` (for example "1991"), hidden when empty, and `story`
-// (only when a mix needs a different story). A song without a story shows a placeholder.
+// (only when a mix needs a different story), and `feat` (a featured artist, shown after the title). A song without a story shows a placeholder.
 // build-media.sh adds every media/demos file named in this file.
 
 export const ALBUM = {
@@ -129,14 +129,14 @@ export const TRACKS = [
   { title: "Silent Tears", seconds: 300.62, music: [DAN, "Michael Fox"], lyrics: [DAN, "Michael Fox"] },
   { title: "Hard to Say Goodbye", seconds: 235.53, music: [DAN], lyrics: [DAN, "college friends"] },
   { title: "The Shape You Left Behind", seconds: 328.8, music: [DAN], lyrics: [DAN] },
-  { title: "No More DLL Hell", seconds: 197.6, music: [DAN, "Spike Xavier"], lyrics: ["Spike Xavier"] },
+  { title: "No More DLL Hell", feat: "Spike Xavier", seconds: 197.6, music: [DAN, "Spike Xavier"], lyrics: ["Spike Xavier"] },
   { title: "Family of Friends", seconds: 302, music: [DAN], lyrics: ["Marla Renfro"] },
   { title: "Turn Around", mix: "Techno Mix", seconds: 319.6, music: [DAN], lyrics: [DAN] },
   { title: "The Shape You Left Behind", mix: "Techno Mix", seconds: 331.32, music: [DAN], lyrics: [DAN] },
   { title: "Family of Friends", mix: "Alternate Mix", seconds: 309.88, music: [DAN], lyrics: ["Marla Renfro"] },
-  { title: "No More DLL Hell", mix: "Techno Mix", seconds: 206.59, music: [DAN, "Spike Xavier"], lyrics: ["Spike Xavier"] },
+  { title: "No More DLL Hell", feat: "Spike Xavier", mix: "Techno Mix", seconds: 206.59, music: [DAN, "Spike Xavier"], lyrics: ["Spike Xavier"] },
 ].map((track, i) => ({
-  written: "", story: STORIES[track.title] ?? "", mix: "", demo: DEMOS[track.title] ?? "",
+  written: "", story: STORIES[track.title] ?? "", mix: "", feat: "", demo: DEMOS[track.title] ?? "",
   demoWith: DEMO_PLAYERS[track.title] ?? "",
   demoName: CONCEPTS.includes(track.title) ? "original song concept" : "original demo",
   ...track,
