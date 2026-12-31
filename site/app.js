@@ -1,0 +1,297 @@
+import { ALBUM, STORY, MADE, TOOLS, MORE_COLLABORATORS, TRACKS } from "./tracks.js";
+import { Deck } from "./audio.js";
+import { HeroSignal, Cassette } from "./visuals.js";
+import { playTapeIntro } from "./intro.js";
+
+const SEEK_STEP = 15;
+const LABEL_WIDTH = 330;
+const STORY_PLACEHOLDER = "The story behind this song is coming soon.";
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+const pad = (n) => String(n).padStart(2, "0");
+const clock = (s) => (Number.isFinite(s) ? `${Math.floor(s / 60)}:${pad(Math.floor(s % 60))}` : "0:00");
+const fullTitle = (t) => (t.mix ? `${t.title} (${t.mix})` : t.title);
+const setText = (sel, text) => $$(sel).forEach((el) => (el.textContent = text));
+
+const deck = new Deck(TRACKS);
+const hero = new HeroSignal($(".hero-signal"), deck, { art: $(".hero-art"), text: $(".hero-bottom") });
+playTapeIntro($(".hero-art"));
+const cassette = new Cassette($(".cassette"), deck);
+const seek = $("[data-seek]");
+let seeking = false;
+
+// Turns [text](https://address) in a story line into a link. Everything else stays plain text.
+function withLinks(line) {
+  return line.split(/(\[[^\]]+\]\(https:\/\/[^)\s]+\))/).filter(Boolean).map((part) => {
+    const m = part.match(/^\[([^\]]+)\]\((https:\/\/[^)\s]+)\)$/);
+    return m ? Object.assign(document.createElement("a"), { href: m[2], textContent: m[1], target: "_blank", rel: "noopener" }) : part;
+  });
+}
+
+function renderStatic() {
+  const release = ALBUM.releaseDate
+    ? `Out ${new Date(`${ALBUM.releaseDate}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}`
+    : "Coming soon";
+  setText("[data-release]", release);
+  setText("[data-domain]", ALBUM.domain);
+  $("[data-links]").replaceChildren(...ALBUM.links.map(({ name, url }) => {
+    const li = document.createElement("li");
+    li.append(Object.assign(document.createElement("a"), { href: url, textContent: name, rel: "noopener" }));
+    return li;
+  }));
+
+  for (const side of ["A", "B"]) {
+    $(`[data-tracks="${side}"]`).replaceChildren(...TRACKS.filter((t) => t.side === side).map((t) => {
+      const li = document.createElement("li");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.track = t.number - 1;
+      button.innerHTML = `<span class="t-num">${pad(t.number)}</span><span class="t-name"></span><span class="t-len">${clock(t.seconds)}</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>`;
+      $(".t-name", button).textContent = t.title;
+      if (t.mix) $(".t-name", button).append(Object.assign(document.createElement("small"), { textContent: t.mix }));
+      li.append(button);
+      return li;
+    }));
+  }
+
+  $("[data-beats]").replaceChildren(...STORY.map((line, i) => {
+    const p = Object.assign(document.createElement("p"), { className: `beat${i === STORY.length - 1 ? " beat-last" : ""}` });
+    p.append(...withLinks(line));
+    return p;
+  }));
+
+  $("[data-made]").replaceChildren(...MADE.map(({ step, text }, i) => {
+    const li = document.createElement("li");
+    li.innerHTML = `<span class="made-num">${pad(i + 1)}</span><h3></h3><p></p>`;
+    $("h3", li).textContent = step;
+    $("p", li).textContent = text;
+    return li;
+  }));
+
+  $("[data-tools]").replaceChildren(...TOOLS.map(({ name, url, use }) => {
+    const row = document.createElement("div");
+    row.innerHTML = `<dt><a target="_blank" rel="noopener"></a></dt><dd></dd>`;
+    Object.assign($("a", row), { href: url, textContent: name });
+    $("dd", row).textContent = use;
+    return row;
+  }));
+
+  const friends = [...new Set([...TRACKS.flatMap((t) => [...t.music, ...t.lyrics]), ...MORE_COLLABORATORS])].filter((n) => n !== "Dan Wahlin" && n !== "college friends");
+  $("[data-writers]").textContent = `Written by Dan Wahlin. Collaborations with ${friends.join(", ")}, and college friends from long ago. Michael Fox sang on the original demo of Silent Tears.`;
+}
+
+// Shrinks the title so long names stay on the label's ruled line.
+function fitLabel(el) {
+  el.style.fontSize = "";
+  const width = el.getComputedTextLength();
+  if (width > LABEL_WIDTH) el.style.fontSize = `${(parseFloat(getComputedStyle(el).fontSize) * LABEL_WIDTH) / width}px`;
+}
+
+function renderTrack() {
+  const t = deck.track;
+  setText("[data-now-number]", pad(t.number));
+  setText("[data-now-title]", deck.demo ? `${fullTitle(t)} · original demo` : fullTitle(t));
+  setText("[data-duration]", clock(t.seconds));
+  setText("[data-label-title]", t.mix ? `${t.title} · ${t.mix}` : t.title);
+  fitLabel($("[data-label-title]"));
+  setText("[data-side-letter]", t.side);
+  setText("[data-label-track]", pad(t.number));
+  const other = t.side === "A" ? "B" : "A";
+  setText("[data-flip-text]", `Side ${other}`);
+  $('[data-action="flip"]').setAttribute("aria-label", `Flip to side ${other}`);
+
+  setText("[data-liner-kicker]", `Side ${t.side} · Track ${pad(t.number)}`);
+  setText("[data-liner-title]", t.title);
+  const mix = $("[data-liner-mix]");
+  mix.hidden = !t.mix;
+  mix.textContent = t.mix;
+  setText("[data-liner-music]", t.music.join(" & "));
+  setText("[data-liner-lyrics]", t.lyrics.join(" & "));
+  $("[data-liner-written-row]").hidden = !t.written;
+  setText("[data-liner-written]", t.written);
+  // A blank line in the story starts a new paragraph. Songs without a story yet show a placeholder.
+  const story = t.story.trim();
+  $("[data-liner-story-text]").replaceChildren(...(story ? story.split(/\n\s*\n/) : [STORY_PLACEHOLDER]).map((text) =>
+    Object.assign(document.createElement("p"), { textContent: text.trim(), className: story ? "" : "is-placeholder" })));
+  const demo = $('[data-action="demo"]');
+  demo.hidden = !t.demo;
+  demo.textContent = deck.demo ? "Back to the new version" : "Hear the original demo";
+
+  $$("[data-track]").forEach((b) => (Number(b.dataset.track) === deck.index ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current")));
+  setText("[data-mini-title]", `${pad(t.number)} · ${fullTitle(t)}`);
+  setStatus("");
+
+  if ("mediaSession" in navigator) {
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: fullTitle(t),
+      artist: ALBUM.artist,
+      album: ALBUM.title,
+      artwork: [{ src: new URL("media/cover-small.jpg", location.href).href, sizes: "600x600", type: "image/jpeg" }],
+    });
+  }
+}
+
+function renderPlayState() {
+  const playing = deck.playing;
+  $$("[data-play-icon]").forEach((el) => (el.dataset.state = playing ? "pause" : "play"));
+  $$('[data-action="toggle"]').forEach((b) => b.setAttribute("aria-label", playing ? "Pause" : "Play"));
+  setText("[data-hero-label]", playing ? "Pause" : deck.audio.currentTime > 0 ? "Resume" : "Press play");
+  document.body.classList.toggle("is-playing", playing);
+  updateMini();
+}
+
+function setStatus(text) {
+  const el = $("[data-status]");
+  el.textContent = text;
+  el.hidden = !text;
+}
+
+// The hero and the deck have their own play buttons, so the mini player shows only when neither is on screen.
+const controlsInView = new Set();
+function updateMini() {
+  $("[data-mini]").hidden = !(deck.playing || deck.audio.currentTime > 0) || controlsInView.size > 0;
+}
+
+const actions = {
+  "hero-play": () => deck.toggle(),
+  toggle: () => deck.toggle(),
+  prev: () => deck.prev(),
+  next: () => deck.next(),
+  rewind: () => deck.seekBy(-SEEK_STEP),
+  forward: () => deck.seekBy(SEEK_STEP),
+  flip: () => deck.load(TRACKS.findIndex((t) => t.side !== deck.track.side), deck.playing),
+  demo: () => (deck.demo ? deck.load(deck.index, true) : deck.playDemo()),
+};
+
+document.addEventListener("click", (event) => {
+  const action = event.target.closest("[data-action]");
+  if (action) {
+    if (action.classList.contains("key")) deck.clunk();
+    actions[action.dataset.action]();
+    return;
+  }
+  const track = event.target.closest("[data-track]");
+  if (track) deck.load(Number(track.dataset.track), true);
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.target.closest("input, button, a, textarea, select") || event.metaKey || event.ctrlKey || event.altKey) return;
+  if (event.key === " ") {
+    event.preventDefault();
+    deck.toggle();
+  } else if (event.key === "ArrowRight") deck.seekBy(SEEK_STEP);
+  else if (event.key === "ArrowLeft") deck.seekBy(-SEEK_STEP);
+});
+
+seek.addEventListener("input", () => {
+  seeking = true;
+  deck.seekTo(seek.value / 1000);
+  setText("[data-time]", clock((seek.value / 1000) * (deck.audio.duration || deck.track.seconds)));
+});
+seek.addEventListener("change", () => (seeking = false));
+
+const age = $("[data-age]");
+const ageLabel = (v) => (v === 0 ? "New master" : v < 35 ? "Dubbed copy" : v < 70 ? "Worn cassette" : "Found in a shoebox");
+age.addEventListener("input", () => {
+  const v = Number(age.value);
+  deck.setAge(v / 100);
+  $("[data-age-label]").textContent = ageLabel(v);
+  age.setAttribute("aria-valuetext", ageLabel(v));
+  document.body.style.setProperty("--age", v / 100);
+});
+age.setAttribute("aria-valuetext", ageLabel(0));
+
+deck.addEventListener("track", renderTrack);
+for (const type of ["play", "pause"]) deck.addEventListener(type, renderPlayState);
+deck.addEventListener("timeupdate", () => {
+  const d = deck.audio.duration || deck.track.seconds;
+  setText("[data-time]", clock(deck.audio.currentTime));
+  if (!seeking) seek.value = Math.round((deck.audio.currentTime / d) * 1000);
+  seek.setAttribute("aria-valuetext", `${clock(deck.audio.currentTime)} of ${clock(d)}`);
+  updateMini();
+});
+deck.addEventListener("loadedmetadata", () => {
+  setText("[data-duration]", clock(deck.audio.duration));
+  setStatus("");
+});
+deck.addEventListener("error", () => setStatus("This song could not be loaded. Check your connection, then press play to try again."));
+deck.addEventListener("demoended", () => deck.load(deck.index, false));
+deck.addEventListener("albumended", () => {
+  deck.load(0, false);
+  renderPlayState();
+});
+
+if ("mediaSession" in navigator) {
+  for (const [name, fn] of Object.entries({ play: () => deck.play(), pause: () => deck.audio.pause(), previoustrack: () => deck.prev(), nexttrack: () => deck.next() })) {
+    navigator.mediaSession.setActionHandler(name, fn);
+  }
+}
+
+const controlsObserver = new IntersectionObserver((entries) => {
+  for (const entry of entries) entry.isIntersecting ? controlsInView.add(entry.target) : controlsInView.delete(entry.target);
+  updateMini();
+}, { threshold: 0.25 });
+[$(".hero"), $(".deck")].forEach((el) => controlsObserver.observe(el));
+
+// Story: each line appears as it reaches the reader, and the tape draws itself down the page.
+const reveal = new IntersectionObserver((entries) => {
+  for (const entry of entries) if (entry.isIntersecting) entry.target.classList.add("is-visible");
+}, { rootMargin: "0px 0px -15% 0px" });
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const story = $(".story");
+const storySvg = $(".story-tape");
+const storyPath = $("[data-story-path]");
+let storyLength = 0;
+// A meandering strip of tape, sized in pixels so the line keeps an even width.
+function layoutStory() {
+  const w = storySvg.clientWidth;
+  const h = storySvg.clientHeight;
+  if (!w || !h) return;
+  storySvg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  $("[data-story-gradient]").setAttribute("y2", h);
+  const cx = w / 2;
+  const swing = w * 0.4;
+  const turns = Math.max(3, Math.round(h / 420));
+  const seg = h / turns;
+  let d = `M${cx} 0`;
+  for (let i = 0; i < turns; i++) {
+    const x = cx + (i % 2 ? -swing : swing);
+    d += ` C${x} ${i * seg + seg / 3} ${x} ${i * seg + (2 * seg) / 3} ${cx} ${(i + 1) * seg}`;
+  }
+  storyPath.setAttribute("d", d);
+  storyLength = storyPath.getTotalLength();
+  storyPath.style.strokeDasharray = storyLength;
+}
+new ResizeObserver(layoutStory).observe(storySvg);
+function drawStory() {
+  const box = story.getBoundingClientRect();
+  const p = reduceMotion.matches ? 1 : Math.min(1, Math.max(0, (innerHeight * 0.65 - box.top) / box.height));
+  storyPath.style.strokeDashoffset = (storyLength * (1 - p)).toFixed(1);
+}
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.1, (now - last) / 1000);
+  last = now;
+  const t = now / 1000;
+  const lv = deck.levels();
+  hero.frame(dt, t, lv);
+  const sideP = cassette.frame(dt, t, lv);
+  setText("[data-counter]", String(Math.floor(sideP * 999)).padStart(3, "0"));
+  const d = deck.audio.duration || deck.track.seconds;
+  $("[data-mini-progress]").style.transform = `scaleX(${(deck.audio.currentTime / d || 0).toFixed(4)})`;
+  drawStory();
+  requestAnimationFrame(loop);
+}
+
+// The label is measured, so fit it again when its font arrives.
+document.fonts.ready.then(() => fitLabel($("[data-label-title]")));
+
+renderStatic();
+// After renderStatic, because it creates the story lines and the steps.
+$$(".beat, .remained, .made-steps li").forEach((el) => reveal.observe(el));
+if (!reduceMotion.matches) document.documentElement.classList.add("reveal-ready");
+renderTrack();
+renderPlayState();
+requestAnimationFrame(loop);

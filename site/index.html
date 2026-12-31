@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Human Core · A Voice Came from Yesterday</title>
+<meta name="description" content="A Voice Came from Yesterday, the album by Human Core. Songs written in the '80s, '90s, and 2000s, rebuilt years later.">
+<meta property="og:title" content="Human Core · A Voice Came from Yesterday">
+<meta property="og:description" content="The songs existed long before the name.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://humancore.band/">
+<meta property="og:site_name" content="Human Core">
+<meta property="og:image" content="https://humancore.band/media/cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="1200">
+<meta property="og:image:alt" content="Album cover: cassette tape forming the profile of a head, with a voice wave leaving the mouth.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:creator" content="@danwahlin">
+<link rel="canonical" href="https://humancore.band/">
+<meta name="theme-color" content="#04070f">
+<link rel="icon" href="media/icon.png">
+<link rel="stylesheet" href="styles.css">
+<link rel="preload" as="image" href="media/cover-art-notape.jpg">
+<link rel="preload" as="font" type="font/woff2" href="fonts/figtree.woff2" crossorigin>
+<!-- Set before the first paint, so the page never shows the tape before the intro (intro.js) draws it. -->
+<script>if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("tape-intro");</script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#deck">Skip to the player</a>
+
+<header class="hero" id="top">
+  <div class="hero-art" aria-hidden="true"></div>
+  <canvas class="hero-signal" aria-hidden="true"></canvas>
+  <div class="hero-top">
+    <p class="wordmark"><span class="human">HUMAN</span> <span class="core">CORE</span></p>
+  </div>
+  <div class="hero-bottom">
+    <h1><span>A Voice Came</span> <span>from Yesterday</span></h1>
+    <p class="release" data-release></p>
+    <div class="hero-actions">
+      <button class="press-play" type="button" data-action="hero-play">
+        <span class="press-icon" aria-hidden="true"></span><span data-hero-label>Press play</span>
+      </button>
+      <a class="scroll-cue" href="#deck">Open the tape deck</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="deck-section" id="deck" aria-labelledby="deck-title">
+    <h2 id="deck-title" class="section-label">The tape</h2>
+    <div class="deck-layout">
+      <div class="deck">
+        <svg class="cassette" viewBox="0 0 640 400" role="img" aria-labelledby="cassette-title">
+          <title id="cassette-title">Cassette tape. The reels turn while the album plays.</title>
+          <defs>
+            <linearGradient id="shell" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#252935"/>
+              <stop offset="1" stop-color="#0c0e13"/>
+            </linearGradient>
+            <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#fff" stop-opacity=".09"/>
+              <stop offset=".45" stop-color="#fff" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#f1e9d6"/>
+              <stop offset="1" stop-color="#ddd0b3"/>
+            </linearGradient>
+            <linearGradient id="plate" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#1d2029"/>
+              <stop offset="1" stop-color="#0e1015"/>
+            </linearGradient>
+            <linearGradient id="metal" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#7d8594"/>
+              <stop offset=".5" stop-color="#e3e7ee"/>
+              <stop offset="1" stop-color="#7d8594"/>
+            </linearGradient>
+            <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+              <stop offset=".42" stop-color="#fff" stop-opacity="0"/>
+              <stop offset=".5" stop-color="#fff" stop-opacity=".09"/>
+              <stop offset=".6" stop-color="#fff" stop-opacity="0"/>
+            </linearGradient>
+            <!-- Wound tape: dark brown with a faint sheen near the outer edge. -->
+            <radialGradient id="pack" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#2a170b"/>
+              <stop offset=".7" stop-color="#4a2a14"/>
+              <stop offset=".93" stop-color="#6b3f1d"/>
+              <stop offset="1" stop-color="#8a5a2e"/>
+            </radialGradient>
+            <clipPath id="window-clip"><rect x="150" y="118" width="340" height="112" rx="14"/></clipPath>
+            <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="2.5" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+
+          <rect class="shell" x="8" y="8" width="624" height="384" rx="20" fill="url(#shell)"/>
+          <rect class="shell-edge" x="12" y="12" width="616" height="376" rx="17"/>
+          <rect class="tab" x="56" y="8" width="24" height="7" rx="2"/><rect class="tab" x="560" y="8" width="24" height="7" rx="2"/>
+
+          <!-- Paper label with a cut-out for the window. -->
+          <rect class="label" x="40" y="28" width="560" height="238" rx="8" fill="url(#paper)"/>
+          <text class="label-brand" x="62" y="54">HUMAN CORE</text>
+          <text class="label-album" x="578" y="54" text-anchor="end">A VOICE CAME FROM YESTERDAY</text>
+          <line class="label-rule" x1="58" y1="64" x2="582" y2="64"/>
+          <text class="label-hand" x="320" y="100" text-anchor="middle" data-label-title>Press play</text>
+          <line class="label-rule" x1="150" y1="108" x2="490" y2="108"/>
+          <text class="label-small" x="96" y="130" text-anchor="middle">SIDE</text>
+          <rect class="label-box" x="66" y="136" width="60" height="74" rx="6"/>
+          <text class="label-side" x="96" y="196" text-anchor="middle" data-side-letter>A</text>
+          <text class="label-small" x="544" y="130" text-anchor="middle">TRACK</text>
+          <rect class="label-box label-box-outline" x="514" y="136" width="60" height="74" rx="6"/>
+          <text class="label-track" x="544" y="186" text-anchor="middle" data-label-track>01</text>
+          <rect class="stripe" x="40" y="236" width="560" height="9" fill="#e07a24"/>
+          <rect class="stripe" x="40" y="248" width="560" height="4" fill="#3d6fb6"/>
+
+          <!-- The window: smoked plastic, the tape packs, the hubs, and a printed scale. -->
+          <rect class="window" x="150" y="118" width="340" height="112" rx="14"/>
+          <g clip-path="url(#window-clip)">
+            <circle class="pack" data-pack="left" cx="232" cy="174" r="50" fill="url(#pack)"/>
+            <circle class="pack" data-pack="right" cx="408" cy="174" r="26" fill="url(#pack)"/>
+            <path class="tape" data-tape d=""/>
+          </g>
+          <g class="hub" data-hub="left" transform="translate(232 174)">
+            <circle class="hub-ring" r="21"/><circle class="hub-hole" r="14"/>
+            <g class="hub-teeth"><rect x="-2.5" y="-15" width="5" height="6"/><rect x="-2.5" y="-15" width="5" height="6" transform="rotate(60)"/><rect x="-2.5" y="-15" width="5" height="6" transform="rotate(120)"/><rect x="-2.5" y="-15" width="5" height="6" transform="rotate(180)"/><rect x="-2.5" y="-15" width="5" height="6" transform="rotate(240)"/><rect x="-2.5" y="-15" width="5" height="6" transform="rotate(300)"/></g>
+            <rect class="hub-clamp" x="-4" y="17" width="8" height="4" rx="1"/>
+          </g>
+          <g class="hub" data-hub="right" transform="translate(408 174)">
+            <circle class="hub-ring" r="21"/><circle class="hub-hole" r="14"/>
+            <g class="hub-teeth"><rect x="-2.5" y="-15" width="5" height="6"/><rect x="-2.5" y="-15" width="5" height="6" transform="rotate(60)"/><rect x="-2.5" y="-15" width="5" height="6" transform="rotate(120)"/><rect x="-2.5" y="-15" width="5" height="6" transform="rotate(180)"/><rect x="-2.5" y="-15" width="5" height="6" transform="rotate(240)"/><rect x="-2.5" y="-15" width="5" height="6" transform="rotate(300)"/></g>
+            <rect class="hub-clamp" x="-4" y="17" width="8" height="4" rx="1"/>
+          </g>
+          <path class="scale" d="M292 204v6M300 206v4M308 206v4M316 206v4M324 206v4M332 206v4M340 206v4M348 204v6"/>
+          <rect class="window-frame" x="150" y="118" width="340" height="112" rx="14" fill="url(#glass)"/>
+
+          <!-- Behind the lower plate: the tape run, the felt pad, and the deck's head, seen through the openings. -->
+          <rect class="inside" x="130" y="300" width="380" height="92"/>
+          <path class="spring" d="M290 330 Q320 342 350 330"/>
+          <rect class="pad" x="306" y="336" width="28" height="9" rx="1.5"/>
+          <rect class="roller" x="173" y="340" width="14" height="22" rx="7"/><rect class="roller" x="453" y="340" width="14" height="22" rx="7"/>
+          <line class="tape" x1="140" y1="350" x2="500" y2="350"/>
+          <polyline class="tape-signal" data-tape-signal points="" filter="url(#glow)"/>
+          <rect class="head" x="298" y="360" width="44" height="32" rx="5" fill="url(#metal)"/>
+          <line class="head-gap" x1="320" y1="362" x2="320" y2="392"/>
+          <path class="plate" fill="url(#plate)" fill-rule="evenodd" d="M112 392 L138 282 Q140 276 146 276 H494 Q500 276 502 282 L528 392 Z
+            M166 392 V334 Q166 330 170 330 H190 Q194 330 194 334 V392 Z
+            M256 392 V326 Q256 322 260 322 H380 Q384 322 384 326 V392 Z
+            M446 392 V334 Q446 330 450 330 H470 Q474 330 474 334 V392 Z
+            M207 354 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0 Z M419 354 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0 Z"/>
+          <rect class="gloss" x="8" y="8" width="624" height="384" rx="20" fill="url(#gloss)"/>
+          <g class="screws">
+            <g transform="translate(24 24)"><circle r="7"/><path d="M-4 0H4M0 -4V4"/></g>
+            <g transform="translate(616 24)"><circle r="7"/><path d="M-4 0H4M0 -4V4"/></g>
+            <g transform="translate(24 376)"><circle r="7"/><path d="M-4 0H4M0 -4V4"/></g>
+            <g transform="translate(616 376)"><circle r="7"/><path d="M-4 0H4M0 -4V4"/></g>
+            <g transform="translate(320 298)"><circle r="7"/><path d="M-4 0H4M0 -4V4"/></g>
+          </g>
+        </svg>
+
+        <div class="readout" aria-live="off">
+          <span class="counter" data-counter aria-hidden="true">000</span>
+          <span class="now"><span data-now-number>01</span> · <span data-now-title>Turn Around</span></span>
+          <span class="time"><span data-time>0:00</span> / <span data-duration>0:00</span></span>
+        </div>
+        <div class="seek">
+          <label class="visually-hidden" for="seek">Position in the song</label>
+          <input id="seek" type="range" min="0" max="1000" value="0" step="1" data-seek>
+        </div>
+        <p class="deck-status" data-status role="status" hidden></p>
+
+        <div class="keys" role="group" aria-label="Tape deck controls">
+          <button type="button" class="key" data-action="prev" aria-label="Previous song"><span aria-hidden="true">⏮</span></button>
+          <button type="button" class="key" data-action="rewind" aria-label="Back 15 seconds"><span aria-hidden="true">◀◀</span></button>
+          <button type="button" class="key key-play" data-action="toggle" aria-label="Play"><span class="play-icon" aria-hidden="true" data-play-icon data-state="play"></span></button>
+          <button type="button" class="key" data-action="forward" aria-label="Forward 15 seconds"><span aria-hidden="true">▶▶</span></button>
+          <button type="button" class="key" data-action="next" aria-label="Next song"><span aria-hidden="true">⏭</span></button>
+          <button type="button" class="key key-flip" data-action="flip" aria-label="Flip to side B"><span aria-hidden="true">⏏</span><span class="key-text" data-flip-text>Side B</span></button>
+        </div>
+
+        <div class="time-dial">
+          <div class="dial-head">
+            <label for="age">Time dial</label>
+            <output for="age" data-age-label>New master</output>
+          </div>
+          <input id="age" type="range" min="0" max="100" value="0" step="1" data-age aria-describedby="age-help">
+          <div class="dial-ends" aria-hidden="true"><span>Today</span><span>Yesterday</span></div>
+          <p id="age-help" class="dial-help">Slide toward Yesterday to hear the song as if it played from an old, worn cassette. Slide back to hear the new master.</p>
+        </div>
+      </div>
+
+      <section class="liner" aria-labelledby="liner-title" aria-live="polite">
+        <p class="liner-kicker" data-liner-kicker>Side A · Track 01</p>
+        <h3 id="liner-title" class="liner-title" data-liner-title>Turn Around</h3>
+        <p class="liner-mix" data-liner-mix hidden></p>
+        <dl class="liner-credits">
+          <div><dt>Music</dt><dd data-liner-music></dd></div>
+          <div><dt>Lyrics</dt><dd data-liner-lyrics></dd></div>
+          <div data-liner-written-row hidden><dt>Written</dt><dd data-liner-written></dd></div>
+        </dl>
+        <section class="liner-story" data-liner-story>
+          <h4>The story</h4>
+          <div data-liner-story-text></div>
+        </section>
+        <button type="button" class="demo" data-action="demo" hidden>Hear the original demo</button>
+      </section>
+    </div>
+  </section>
+
+  <section class="jcard-section" aria-labelledby="jcard-title">
+    <h2 id="jcard-title" class="section-label">The J-card</h2>
+    <div class="jcard">
+      <div class="jcard-side">
+        <h3>Side A</h3>
+        <ol class="tracks" data-tracks="A"></ol>
+      </div>
+      <div class="jcard-side">
+        <h3>Side B</h3>
+        <ol class="tracks" data-tracks="B" start="9"></ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="story" aria-labelledby="story-title">
+    <h2 id="story-title" class="section-label">The story</h2>
+    <svg class="story-tape" aria-hidden="true">
+      <defs>
+        <linearGradient id="tape-line" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1000" data-story-gradient>
+          <stop offset="0" stop-color="#5b9bff"/>
+          <stop offset="1" stop-color="#ffa94d"/>
+        </linearGradient>
+      </defs>
+      <path data-story-path d=""/>
+    </svg>
+    <div class="beats" data-beats></div>
+    <figure class="remained">
+      <img src="media/artist.jpg" alt="Silhouette of a man in profile, outlined in blue light, with amber circuit lines across his jacket and sound waves behind him." width="1024" height="1024" loading="lazy">
+    </figure>
+  </section>
+
+  <section class="made" aria-labelledby="made-title">
+    <h2 id="made-title" class="section-label">How it was made</h2>
+    <ol class="made-steps" data-made></ol>
+    <h3 class="tools-title">Tools used</h3>
+    <dl class="tools" data-tools></dl>
+    <p class="writers" data-writers></p>
+  </section>
+</main>
+
+<footer class="footer">
+  <img class="footer-cover" src="media/cover-small.jpg" alt="Album cover: cassette tape forming the profile of a head, with a voice wave leaving the mouth." width="600" height="600" loading="lazy">
+  <div>
+    <p class="footer-title">A Voice Came from Yesterday</p>
+    <p class="release" data-release></p>
+    <ul class="links" data-links></ul>
+    <p class="footer-domain" data-domain></p>
+  </div>
+</footer>
+
+<div class="mini" data-mini hidden>
+  <button type="button" class="mini-toggle" data-action="toggle" aria-label="Pause"><span class="play-icon" aria-hidden="true" data-play-icon data-state="play"></span></button>
+  <a class="mini-title" href="#deck" data-mini-title></a>
+  <span class="mini-bar" aria-hidden="true"><span data-mini-progress></span></span>
+</div>
+</body>
+</html>

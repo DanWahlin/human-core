@@ -1,0 +1,43 @@
+#!/bin/zsh
+# Builds site/media: the artwork, the mastered songs, and the original demos. The songs and demos are not in Git.
+# Run it again after a master or the artwork changes. Usage: zsh build-media.sh
+set -euo pipefail
+
+ART="${ART:-$HOME/Desktop/projects/audio-mastering/images}"
+MP3="${MP3:-$HOME/Downloads/New Songs/Mastered/MP3}"
+DEMO_URL="${DEMO_URL:-https://blog.codewithdan.com/music}"
+ALBUM_LUFS=-12
+ROOT="${0:A:h}"
+OUT="$ROOT/site/media"
+
+mkdir -p "$OUT/audio" "$OUT/demos"
+jpeg() { sips -s format jpeg -s formatOptions "$3" -Z "$2" "$ART/$1" --out "$OUT/$4" >/dev/null; }
+jpeg album-cover-art-no-text.png 2400 82 cover-art.jpg
+jpeg a-voice-came-from-yesterday-cover-human-core.jpg 1200 85 cover.jpg
+jpeg a-voice-came-from-yesterday-cover-human-core.jpg 600 85 cover-small.jpg
+jpeg human-core-artist-image-no-text.png 1024 85 artist.jpg
+sips -s format png -Z 256 "$ART/album-cover-art-no-text.png" --out "$OUT/icon.png" >/dev/null
+# The opening animation: the art without the head tape, and when each part of the tape appears.
+uv run --quiet --no-project --with opencv-python-headless --with scikit-image --with scipy --with numpy \
+  python "$ROOT/tools/tape-intro.py" "$OUT/cover-art.jpg" "$OUT/cover-art-notape.jpg" "$OUT/tape-map.png"
+
+# The site plays the songs as NN.mp3, in album order.
+rm -f "$OUT"/audio/*.mp3(N)
+count=0
+for f in "$MP3"/[0-9][0-9]\ *.mp3; do
+  cp -c "$f" "$OUT/audio/${${f:t}[1,2]}.mp3"
+  count=$((count + 1))
+done
+
+# The original demos, from the blog post. Loud ones are turned down to the album level; quiet ones stay as they are.
+demos=(${(f)"$(grep -o 'media/demos/[a-z0-9-]*\.mp3' "$ROOT/site/tracks.js" | sort -u)"})
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+for d in $demos; do
+  name="${d:t}"
+  curl -sfL -o "$tmp/$name" "$DEMO_URL/$name"
+  lufs="$(ffmpeg -hide_banner -nostats -i "$tmp/$name" -map 0:a -af ebur128 -f null - 2>&1 | awk '/^ +I:/ {v=$2} END {print v}')"
+  gain="$(awk -v a="$ALBUM_LUFS" -v i="$lufs" 'BEGIN {g = a - i; print (g < 0 ? g : 0)}')"
+  ffmpeg -v error -y -i "$tmp/$name" -map 0:a -map_metadata -1 -af "volume=${gain}dB" -c:a libmp3lame -b:a 192k "$OUT/demos/$name"
+done
+echo "Built $OUT: $count songs and ${#demos} demos"
