@@ -13,7 +13,7 @@ It is a static site with no build step and no framework. The `site` folder is th
 
 ## Songs and artwork
 
-The songs, original demos, and artwork are in `site/media`, so any static host can publish the `site` folder straight from this repo.
+The songs, original demos, and artwork are in `site/media`, so the site publishes straight from this repo. Every push to `main` that changes `site` publishes it to GitHub Pages (`.github/workflows/pages.yml`).
 
 To update them after a master or the artwork changes, run `zsh build-media.sh` on a computer that has the masters, then commit the changes. It needs macOS, [uv](https://docs.astral.sh/uv/), and [FFmpeg](https://ffmpeg.org/). To use other folders, set `MP3` (the numbered masters) and `ART` (the source artwork). Git keeps every old version of a song, so commit a song only when it is final.
 
