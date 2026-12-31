@@ -446,6 +446,10 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border-radius
 .mini-bar { height: 3px; background: rgba(255, 255, 255, .12); border-radius: 3px; overflow: hidden; }
 .mini-bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--blue), var(--amber)); transform-origin: left; transform: scaleX(0); }
 
+/* A long story makes the card taller than the player, so the player stays in view while you read. */
+@media (min-width: 861px) and (min-height: 830px) {
+  .deck { position: sticky; top: 1.5rem; }
+}
 @media (max-width: 860px) {
   .deck-layout { grid-template-columns: 1fr; }
   .liner { position: relative; top: auto; transform: none; }

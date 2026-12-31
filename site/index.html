@@ -191,9 +191,9 @@
         </div>
       </div>
 
-      <section class="liner" aria-labelledby="liner-title" aria-live="polite">
+      <section class="liner" aria-labelledby="liner-title">
         <p class="liner-kicker" data-liner-kicker>Side A · Track 01</p>
-        <h3 id="liner-title" class="liner-title" data-liner-title>Turn Around</h3>
+        <h3 id="liner-title" class="liner-title" aria-live="polite" data-liner-title>Turn Around</h3>
         <p class="liner-mix" data-liner-mix hidden></p>
         <dl class="liner-credits">
           <div><dt>Music</dt><dd data-liner-music></dd></div>
@@ -201,12 +201,12 @@
           <div data-liner-demo-row hidden><dt>Demo with</dt><dd data-liner-demo-with></dd></div>
           <div data-liner-written-row hidden><dt>Written</dt><dd data-liner-written></dd></div>
         </dl>
+        <button type="button" class="demo" data-action="demo" aria-describedby="demo-note" hidden>Hear the original demo</button>
+        <p id="demo-note" class="demo-note" data-demo-note hidden></p>
         <section class="liner-story" data-liner-story>
           <h4>The story</h4>
           <div data-liner-story-text></div>
         </section>
-        <button type="button" class="demo" data-action="demo" aria-describedby="demo-note" hidden>Hear the original demo</button>
-        <p id="demo-note" class="demo-note" data-demo-note hidden></p>
       </section>
     </div>
   </section>
