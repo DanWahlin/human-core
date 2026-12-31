@@ -1,4 +1,4 @@
-import { ALBUM, STORY, MADE, TOOLS, CREDITS, DEMO_NOTE, TRACKS } from "./tracks.js";
+import { ALBUM, STORY, MADE, TOOLS, PEOPLE, PEOPLE_INTRO, DEMO_NOTE, TRACKS } from "./tracks.js";
 import { Deck } from "./audio.js";
 import { HeroSignal, Cassette } from "./visuals.js";
 import { playTapeIntro } from "./intro.js";
@@ -84,7 +84,23 @@ function renderStatic() {
     return row;
   }));
 
-  setText("[data-writers]", CREDITS);
+  setText("[data-people-intro]", PEOPLE_INTRO);
+  $("[data-people]").replaceChildren(...PEOPLE.map(({ name, did }) => {
+    const li = document.createElement("li");
+    li.append(Object.assign(document.createElement("h3"), { textContent: name }));
+    for (const { song, role } of did) {
+      const p = document.createElement("p");
+      if (song) {
+        const button = Object.assign(document.createElement("button"), { type: "button", textContent: song });
+        button.dataset.track = TRACKS.findIndex((t) => t.title === song);
+        button.setAttribute("aria-label", `Play ${song}`);
+        p.append(button);
+      }
+      p.append(role);
+      li.append(p);
+    }
+    return li;
+  }));
 }
 
 // Shrinks the title so long names stay on the label's ruled line.
@@ -114,6 +130,8 @@ function renderTrack() {
   mix.textContent = t.mix;
   setText("[data-liner-music]", t.music.join(" & "));
   setText("[data-liner-lyrics]", t.lyrics.join(" & "));
+  $("[data-liner-demo-row]").hidden = !t.demoWith;
+  setText("[data-liner-demo-with]", t.demoWith);
   $("[data-liner-written-row]").hidden = !t.written;
   setText("[data-liner-written]", t.written);
   // A blank line in the story starts a new paragraph. Songs without a story yet show a placeholder.
@@ -310,7 +328,7 @@ document.fonts.ready.then(() => fitLabel($("[data-label-title]")));
 
 renderStatic();
 // After renderStatic, because it creates the story lines and the steps.
-$$(".beat, .remained, .made-steps li").forEach((el) => reveal.observe(el));
+$$(".beat, .remained, .people li, .made-steps li").forEach((el) => reveal.observe(el));
 if (!reduceMotion.matches) document.documentElement.classList.add("reveal-ready");
 renderTrack();
 renderPlayState();

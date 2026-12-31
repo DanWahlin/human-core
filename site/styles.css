@@ -369,6 +369,25 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border-radius
   transition: opacity 3s cubic-bezier(.25, .1, .25, 1), transform 3.2s cubic-bezier(.2, .7, .2, 1);
 }
 
+/* The people, on cards like cassette labels */
+.people-intro { margin: -.6rem 0 1.6rem; font: 400 clamp(1.1rem, 1.8vw, 1.35rem)/1.5 var(--type); }
+.people { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2rem; }
+.people li {
+  padding: 1.5rem 1.2rem 1.3rem;
+  border-radius: 6px;
+  /* The orange and blue stripes from the cassette label */
+  background: linear-gradient(180deg, #e07a24 0 7px, transparent 7px 10px, #3d6fb6 10px 13px, transparent 13px), linear-gradient(160deg, #f1e9d6, #ddd0b3);
+  color: var(--ink);
+  transition: opacity .8s ease, transform .8s ease;
+}
+.people h3 { margin: .5rem 0 .7rem; font: 700 1.9rem/1.05 var(--label); }
+.people p { margin: 0 0 .9rem; font-size: .98rem; line-height: 1.45; }
+.people p:last-child { margin-bottom: 0; }
+.people button { display: block; padding: .15rem 0; border: 0; background: none; font: 600 1.15rem/1.3 var(--label); color: #8a4b12; text-align: left; cursor: pointer; }
+.people button::before { content: "\25B6\FE0E"; margin-right: .4em; font-size: .7em; }
+.people button:hover { text-decoration: underline; text-underline-offset: .2em; }
+.people button:focus-visible { outline-color: var(--ink); }
+
 /* How it was made */
 .made-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; counter-reset: step; }
 .made-steps li {
@@ -384,7 +403,7 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border-radius
 /* Hidden until scrolled to, only after app.js adds .reveal-ready, so the text shows if the script does not run. */
 .reveal-ready .beat:not(.is-visible) { opacity: 0; transform: translateY(32px); filter: blur(6px); }
 .reveal-ready .remained:not(.is-visible) { opacity: 0; transform: scale(.94); }
-.reveal-ready .made-steps li:not(.is-visible) { opacity: 0; transform: translateY(18px); }
+.reveal-ready .people li:not(.is-visible), .reveal-ready .made-steps li:not(.is-visible) { opacity: 0; transform: translateY(18px); }
 .made-num { font: 600 .8rem/1 var(--mono); color: var(--amber); letter-spacing: .2em; }
 .made-steps h3 { margin: .7rem 0 .5rem; font: 500 1.6rem/1.1 var(--display); letter-spacing: .1em; text-transform: uppercase; }
 .made-steps li:nth-child(1) h3 { color: var(--blue-soft); }
@@ -395,7 +414,6 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border-radius
 .tools div { display: grid; grid-template-columns: 12rem 1fr; gap: .2rem 1.5rem; padding: .8rem 0; border-bottom: 1px solid var(--line); }
 .tools dt { font: 600 1.1rem/1.4 var(--label); letter-spacing: .02em; }
 .tools dd { margin: 0; color: var(--muted); }
-.writers { margin: 2.4rem 0 0; color: var(--muted); max-width: 60ch; }
 
 .footer {
   display: flex; align-items: center; gap: 2rem; flex-wrap: wrap;
@@ -434,17 +452,19 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border-radius
   .jcard { grid-template-columns: 1fr; }
   .jcard-side + .jcard-side { border-left: 0; border-top: 2px dashed rgba(29, 36, 51, .25); }
   .made-steps { grid-template-columns: 1fr; }
+  .people { grid-template-columns: repeat(2, 1fr); }
   .tools div { grid-template-columns: 1fr; }
   .readout { grid-template-columns: auto 1fr; }
   .time { grid-column: span 2; }
 }
 @media (max-width: 520px) {
   .keys { grid-template-columns: repeat(5, 1fr); }
+  .people { grid-template-columns: 1fr; }
   .key-flip { grid-column: span 5; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .beat, .remained, .made-steps li { transition: none; }
+  .beat, .remained, .people li, .made-steps li { transition: none; }
   .hero-art, .wordmark { transition: none; transform: none; }
   .is-playing [aria-current="true"] .eq i { animation: none; height: 70%; }
 }

@@ -39,8 +39,29 @@ export const TOOLS = [
   { name: "GitHub Copilot", url: "https://github.com/features/copilot", use: "Help with audio analysis, audio repairs, mastering code, and this website" },
 ];
 
-// Shown under the tools. The song cards use the music and lyrics credits in TRACKS, so keep the two in agreement.
-export const CREDITS = "Written by Dan Wahlin. Collaborations with Spike Xavier (No More DLL Hell and Story of Your Life), Heedy Wahlin (Reality), Michael Fox (Silent Tears), Marla Renfro and Todd Wahlin (Family of Friends), Danny Wahlin (Learning to Fall), and college friends from long ago (Hard to Say Goodbye). Spike Xavier wrote the lyrics, played guitar, and sang on the original demo of No More DLL Hell, and Michael Fox sang on the original demo of Silent Tears.";
+// Everyone who helped make the songs, and what each person did. Every song title plays that song.
+// The song cards use the credits in TRACKS and DEMO_PLAYERS, so keep them in agreement with this list.
+export const PEOPLE_INTRO = "AI rebuilt the sound. These are the people who made the songs.";
+export const PEOPLE = [
+  { name: "Dan Wahlin", did: [{ role: "Wrote or co-wrote the music for every song, and the lyrics for most of them" }] },
+  { name: "Spike Xavier", did: [
+    { song: "No More DLL Hell", role: "Wrote the lyrics, co-wrote the music, and sang and played guitar on the original demo" },
+    { song: "Story of Your Life", role: "Wrote the lyrics" },
+  ] },
+  { name: "Heedy Wahlin", did: [{ song: "Reality", role: "Co-wrote the song" }] },
+  { name: "Michael Fox", did: [{ song: "Silent Tears", role: "Co-wrote the song and sang on the original demo" }] },
+  { name: "Marla Renfro", did: [{ song: "Family of Friends", role: "Wrote the lyrics" }] },
+  { name: "Todd Wahlin", did: [{ song: "Family of Friends", role: "Played drums on the original recording" }] },
+  { name: "Danny Wahlin", did: [{ song: "Learning to Fall", role: "Collaborated on the song" }] },
+  { name: "College friends", did: [{ song: "Hard to Say Goodbye", role: "Helped write the lyrics, long ago" }] },
+];
+
+// Who else is on the original recording, by song title. Shown on the song card.
+const DEMO_PLAYERS = {
+  "No More DLL Hell": "Spike Xavier (vocals and guitar)",
+  "Silent Tears": "Michael Fox (vocals)",
+  "Family of Friends": "Todd Wahlin (drums)",
+};
 
 // Shown under the demo button.
 export const DEMO_NOTE = "Many of these early recordings were made at home, so expect some rough edges.";
@@ -91,7 +112,7 @@ export const TRACKS = [
     story: "" },
   { title: "The Shape You Left Behind", seconds: 328.8, music: [DAN], lyrics: [DAN],
     story: "" },
-  { title: "No More DLL Hell", seconds: 197.6, music: [DAN, "Spike Xavier"], lyrics: [DAN, "Spike Xavier"],
+  { title: "No More DLL Hell", seconds: 197.6, music: [DAN, "Spike Xavier"], lyrics: ["Spike Xavier"],
     story: "" },
   // The 1988 radio interviews, ready to paste into this story. The links play in the cassette player:
   //   [KKFR interview](media/demos/family-of-friends-kkfr.mp3)
@@ -104,10 +125,11 @@ export const TRACKS = [
     story: "" },
   { title: "Family of Friends", mix: "Alternate Mix", seconds: 309.88, music: [DAN], lyrics: ["Marla Renfro"],
     story: "" },
-  { title: "No More DLL Hell", mix: "Techno Mix", seconds: 206.59, music: [DAN, "Spike Xavier"], lyrics: [DAN, "Spike Xavier"],
+  { title: "No More DLL Hell", mix: "Techno Mix", seconds: 206.59, music: [DAN, "Spike Xavier"], lyrics: ["Spike Xavier"],
     story: "" },
 ].map((track, i) => ({
   written: "", story: "", mix: "", demo: DEMOS[track.title] ?? "",
+  demoWith: DEMO_PLAYERS[track.title] ?? "",
   demoName: CONCEPTS.includes(track.title) ? "original song concept" : "original demo",
   ...track,
   number: i + 1,

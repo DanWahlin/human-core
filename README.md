@@ -6,7 +6,7 @@ It is a static site with no build step and no framework. The `site` folder is th
 
 | Path | What it is |
 | --- | --- |
-| `site/tracks.js` | All the text: release date, store links, story, steps, tools, collaborators, and the track list with song stories |
+| `site/tracks.js` | All the text: release date, store links, story, steps, tools, people, and the track list with song stories |
 | `site/app.js`, `site/audio.js` | The page, the player, and the time dial that makes a song sound like an old cassette |
 | `site/visuals.js`, `site/intro.js` | The live voice wave, the cassette, and the opening animation |
 | `build-media.sh`, `tools/` | Prepare the artwork, songs, and demos in `site/media` |
