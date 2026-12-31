@@ -20,7 +20,7 @@ export const STORY = [
   "[Dan Wahlin](https://x.com/danwahlin) wrote and recorded them across decades, some with friends. Then he got busy with life and left them alone.",
   "Years later he returned and ran them through AI and some custom processes he built.",
   "Not to replace what was already there, but to surface something that had been at the core all along.",
-  "It took a lot of work, but AI is what made this album possible. But without [the songs](https://blog.codewithdan.com/trading-keyboards-for-keyboards/), AI would have had nothing personal to build on.",
+  "It took a lot of work, but AI is what made this album possible. It turns out it's a great producer and mixing engineer capable of taking ideas to a new level. But without [the songs](https://blog.codewithdan.com/trading-keyboards-for-keyboards/), melodies, and lyrics, AI would have had nothing personal to build on.",
   "Human Core is what remained.",
 ];
 
