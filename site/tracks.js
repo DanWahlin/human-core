@@ -1,8 +1,8 @@
 // Album content for the Human Core site. Edit the text here; the page reads everything from this file.
 // Optional track fields: `written` (for example "1991"), hidden when empty, and `story` (a short story about the
 // song, shown on the card; a blank line starts a new paragraph). A song without a story shows a placeholder. A story can have links:
-// [text](https://address) opens a page, and [text](media/demos/file.mp3) plays a recording in the cassette player.
-// build-media.sh gets every media/demos file named in this file from the blog.
+// [text](https://address) opens a page, and [text](media/demos/<file>.mp3) plays a recording in the cassette player.
+// build-media.sh adds every media/demos file named in this file.
 
 export const ALBUM = {
   artist: "Human Core",
@@ -21,7 +21,7 @@ export const STORY = [
   "[Dan Wahlin](https://x.com/danwahlin) wrote and recorded them in the '80s, '90s, and 2000s, some with friends. Then he left them alone.",
   "Years later he returned and ran them through AI and some custom processes he built.",
   "Not to replace what was already there, but to surface something that had been at the core all along.",
-  "It took a lot of work, but AI is what made this album possible. Without [the songs](https://blog.codewithdan.com/trading-keyboards-for-keyboards/), AI would have had nothing personal to build on.",
+  "It took a lot of work, but AI is what made this album possible. But without [the songs](https://blog.codewithdan.com/trading-keyboards-for-keyboards/), AI would have had nothing personal to build on.",
   "Human Core is what remained.",
 ];
 
@@ -46,8 +46,9 @@ export const MORE_COLLABORATORS = ["Danny Wahlin"];
 export const DEMO_NOTE = "Many of the demos were recorded at home, so expect some rough edges.";
 
 // The original recordings, by song title. Every mix of a song gets the same "Hear the original demo" button.
-// The files come from https://blog.codewithdan.com/trading-keyboards-for-keyboards/ (see build-media.sh).
+// Most of the files come from https://blog.codewithdan.com/trading-keyboards-for-keyboards/ (see build-media.sh).
 const DEMOS = {
+  "Turn Around": "media/demos/turn-around-concept.mp3",
   "No Shame in Crying": "media/demos/no-shame-in-crying.mp3",
   "Dream of You": "media/demos/dream-of-you-first-version.mp3",
   "Learning to Fall": "media/demos/learning-to-fall.mp3",

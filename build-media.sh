@@ -6,6 +6,7 @@ set -euo pipefail
 ART="${ART:-$HOME/Desktop/projects/audio-mastering/images}"
 MP3="${MP3:-$HOME/Downloads/New Songs/Mastered/MP3}"
 DEMO_URL="${DEMO_URL:-https://blog.codewithdan.com/music}"
+DEMO_DIR="${DEMO_DIR:-}" # optional folder with demos that are not on the blog, named as in site/tracks.js
 ALBUM_LUFS=-12
 ROOT="${0:A:h}"
 OUT="$ROOT/site/media"
@@ -29,13 +30,19 @@ for f in "$MP3"/[0-9][0-9]\ *.mp3; do
   count=$((count + 1))
 done
 
-# The original demos, from the blog post. Loud ones are turned down to the album level; quiet ones stay as they are.
+# The original demos, from DEMO_DIR or the blog. A demo that is already in site/media stays as it is, so delete it to
+# make it again. Loud ones are turned down to the album level; quiet ones stay as they are.
 demos=(${(f)"$(grep -o 'media/demos/[a-z0-9-]*\.mp3' "$ROOT/site/tracks.js" | sort -u)"})
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 for d in $demos; do
   name="${d:t}"
-  curl -sfL -o "$tmp/$name" "$DEMO_URL/$name"
+  [[ -f "$OUT/demos/$name" ]] && continue
+  if [[ -n "$DEMO_DIR" && -f "$DEMO_DIR/$name" ]]; then
+    cp "$DEMO_DIR/$name" "$tmp/$name"
+  else
+    curl -sfL -o "$tmp/$name" "$DEMO_URL/$name" || { echo "Demo not found in DEMO_DIR or at $DEMO_URL: $name" >&2; exit 1 }
+  fi
   lufs="$(ffmpeg -hide_banner -nostats -i "$tmp/$name" -map 0:a -af ebur128 -f null - 2>&1 | awk '/^ +I:/ {v=$2} END {print v}')"
   gain="$(awk -v a="$ALBUM_LUFS" -v i="$lufs" 'BEGIN {g = a - i; print (g < 0 ? g : 0)}')"
   ffmpeg -v error -y -i "$tmp/$name" -map 0:a -map_metadata -1 -af "volume=${gain}dB" -c:a libmp3lame -b:a 192k "$OUT/demos/$name"
