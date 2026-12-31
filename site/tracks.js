@@ -57,6 +57,7 @@ export const PEOPLE = [
   { name: "Marla Renfro", did: [{ song: "Family of Friends", role: "Wrote the lyrics" }] },
   { name: "Todd Wahlin", did: [{ song: "Family of Friends", role: "Played drums on the original recording" }] },
   { name: "Danny Wahlin", did: [{ song: "Learning to Fall", role: "Sang on part of the original demo" }] },
+  { name: "Dave Wilbur", did: [{ song: "Dream of You", role: "Played guitar on the original demo" }] },
   { name: "College friends", did: [{ song: "Hard to Say Goodbye", role: "Helped write the lyrics, long ago" }] },
 ];
 
@@ -64,6 +65,7 @@ export const PEOPLE = [
 const DEMO_PLAYERS = {
   "No Shame in Crying": "Spike Xavier (rhythm guitar)",
   "No More DLL Hell": "Spike Xavier (vocals and guitar)",
+  "Dream of You": "Dave Wilbur (guitar)",
   "Silent Tears": "Michael Fox (vocals)",
   "Learning to Fall": "Danny Wahlin (some vocals)",
   "Family of Friends": "Todd Wahlin (drums)",
