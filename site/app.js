@@ -36,6 +36,18 @@ function withLinks(line) {
   });
 }
 
+function trackItem(t) {
+  const li = document.createElement("li");
+  const button = document.createElement("button");
+  button.type = "button";
+  button.dataset.track = t.number - 1;
+  button.innerHTML = `<span class="t-num">${pad(t.number)}</span><span class="t-name"></span><span class="t-len">${clock(t.seconds)}</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>`;
+  $(".t-name", button).textContent = songTitle(t);
+  if (t.mix) $(".t-name", button).append(Object.assign(document.createElement("small"), { textContent: t.mix }));
+  li.append(button);
+  return li;
+}
+
 function renderStatic() {
   const release = ALBUM.releaseDate
     ? `Out ${new Date(`${ALBUM.releaseDate}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}`
@@ -49,18 +61,9 @@ function renderStatic() {
     return li;
   }));
 
-  for (const side of ["A", "B"]) {
-    $(`[data-tracks="${side}"]`).replaceChildren(...TRACKS.filter((t) => t.side === side).map((t) => {
-      const li = document.createElement("li");
-      const button = document.createElement("button");
-      button.type = "button";
-      button.dataset.track = t.number - 1;
-      button.innerHTML = `<span class="t-num">${pad(t.number)}</span><span class="t-name"></span><span class="t-len">${clock(t.seconds)}</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>`;
-      $(".t-name", button).textContent = songTitle(t);
-      if (t.mix) $(".t-name", button).append(Object.assign(document.createElement("small"), { textContent: t.mix }));
-      li.append(button);
-      return li;
-    }));
+  // The track list and the picker in the deck.
+  for (const list of $$("[data-tracks]")) {
+    list.replaceChildren(...TRACKS.filter((t) => t.side === list.dataset.tracks).map(trackItem));
   }
 
   $("[data-beats]").replaceChildren(...STORY.map((line, i) => {
@@ -186,7 +189,35 @@ function updateMini() {
   $("[data-mini]").hidden = !(deck.playing || deck.audio.currentTime > 0) || controlsInView.size > 0;
 }
 
+// The song picker, opened from the title on the cassette or in the readout.
+const picker = $("[data-picker]");
+const pickButton = $(".now");
+function showPicker(open) {
+  if (open === !picker.hidden) return;
+  picker.hidden = !open;
+  pickButton.setAttribute("aria-expanded", open);
+  if (open) {
+    $('[aria-current="true"]', picker).focus({ preventScroll: true });
+    $('[aria-current="true"]', picker).scrollIntoView({ block: "nearest" });
+  } else if (picker.contains(document.activeElement) || document.activeElement === document.body) {
+    pickButton.focus({ preventScroll: true });
+  }
+}
+picker.addEventListener("focusout", (event) => {
+  if (event.relatedTarget && !picker.contains(event.relatedTarget) && !event.relatedTarget.closest('[data-action="pick"]')) showPicker(false);
+});
+picker.addEventListener("keydown", (event) => {
+  const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+  if (event.key === "Escape") showPicker(false);
+  else if (step) {
+    event.preventDefault();
+    const songs = $$("[data-track]", picker);
+    songs[(songs.indexOf(document.activeElement) + step + songs.length) % songs.length].focus();
+  }
+});
+
 const actions = {
+  pick: () => showPicker(picker.hidden),
   "hero-play": () => deck.toggle(),
   toggle: () => deck.toggle(),
   prev: () => deck.prev(),
@@ -198,9 +229,9 @@ const actions = {
 };
 
 document.addEventListener("click", (event) => {
+  if (!event.target.closest('[data-picker], [data-action="pick"]')) showPicker(false);
   const action = event.target.closest("[data-action]");
   if (action) {
-    if (action.classList.contains("key")) deck.clunk();
     actions[action.dataset.action]();
     return;
   }
@@ -211,7 +242,9 @@ document.addEventListener("click", (event) => {
     return;
   }
   const track = event.target.closest("[data-track]");
-  if (track) deck.load(Number(track.dataset.track), true);
+  if (!track) return;
+  deck.load(Number(track.dataset.track), true);
+  showPicker(false);
 });
 
 document.addEventListener("keydown", (event) => {

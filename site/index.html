@@ -52,6 +52,7 @@
     <h2 id="deck-title" class="section-label">The tape</h2>
     <div class="deck-layout">
       <div class="deck">
+        <div class="cassette-wrap">
         <svg class="cassette" viewBox="0 0 640 400" role="img" aria-labelledby="cassette-title">
           <title id="cassette-title">Cassette tape. The reels turn while the album plays.</title>
           <defs>
@@ -159,10 +160,13 @@
             <g transform="translate(320 298)"><circle r="7"/><path d="M-4 0H4M0 -4V4"/></g>
           </g>
         </svg>
+        <!-- Mouse and touch only. The button in the readout does the same for keyboards and screen readers. -->
+        <button type="button" class="label-pick" data-action="pick" tabindex="-1" aria-hidden="true"></button>
+        </div>
 
         <div class="readout" aria-live="off">
           <span class="counter" data-counter aria-hidden="true">000</span>
-          <span class="now"><span data-now-number>01</span> · <span data-now-title>Turn Around</span></span>
+          <button type="button" class="now" data-action="pick" aria-expanded="false" aria-controls="picker" title="Choose a song"><span class="now-text"><span data-now-number>01</span> · <span data-now-title>Turn Around</span></span><span class="visually-hidden">. Choose a song</span></button>
           <span class="time"><span data-time>0:00</span> / <span data-duration>0:00</span></span>
         </div>
         <div class="seek">
@@ -170,6 +174,17 @@
           <input id="seek" type="range" min="0" max="1000" value="0" step="1" data-seek>
         </div>
         <p class="deck-status" data-status role="status" hidden></p>
+
+        <div class="picker" id="picker" role="dialog" aria-labelledby="picker-title" data-picker hidden>
+          <div class="picker-head">
+            <h3 id="picker-title">Choose a song</h3>
+            <button type="button" class="picker-close" data-action="pick" aria-label="Close the song list"><span aria-hidden="true">×</span></button>
+          </div>
+          <div class="picker-lists">
+            <div><h4>Side A</h4><ol class="tracks" data-tracks="A"></ol></div>
+            <div><h4>Side B</h4><ol class="tracks" data-tracks="B" start="9"></ol></div>
+          </div>
+        </div>
 
         <div class="keys" role="group" aria-label="Tape deck controls">
           <button type="button" class="key" data-action="prev" aria-label="Previous song"><span aria-hidden="true">⏮</span></button>

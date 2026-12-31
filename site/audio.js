@@ -1,6 +1,6 @@
 // Playback, the "time dial" tape effect, and the analyser that drives the visuals.
-// One signal path: source -> stereo width -> filters -> tape wobble -> clean/saturated blend -> out.
-// The dial only changes parameters, so the dry signal never mixes with a delayed copy.
+// Dial at 0: source -> out, so the song plays exactly as mastered.
+// Dial above 0: source -> stereo width -> filters -> tape wobble -> clean/saturated blend, plus hiss -> out.
 
 const HISS_LEVEL = 0.018;
 const WOW_DEPTH = 0.0016;
@@ -102,6 +102,12 @@ export class Deck extends EventTarget {
     if (this.ctx) return;
     const ctx = (this.ctx = new AudioContext());
     const source = ctx.createMediaElementSource(this.audio);
+    // A new gain is at 1, so a tape effect that starts there would sound until its first fade ends.
+    const silent = () => {
+      const g = ctx.createGain();
+      g.gain.value = 0;
+      return g;
+    };
 
     // Stereo width: 1 = full stereo, 0 = mono.
     const split = ctx.createChannelSplitter(2);
@@ -109,6 +115,7 @@ export class Deck extends EventTarget {
     this.width = {};
     for (const [from, to, key] of [[0, 0, "same"], [1, 1, "same"], [0, 1, "cross"], [1, 0, "cross"]]) {
       const g = ctx.createGain();
+      g.gain.value = key === "same" ? 1 : 0;
       split.connect(g, from);
       g.connect(merge, 0, to);
       (this.width[key] ??= []).push(g);
@@ -122,8 +129,8 @@ export class Deck extends EventTarget {
     // Wow and flutter: a short delay whose time drifts with two slow oscillators.
     const wobble = ctx.createDelay(0.05);
     wobble.delayTime.value = 0.01;
-    this.wow = ctx.createGain();
-    this.flutter = ctx.createGain();
+    this.wow = silent();
+    this.flutter = silent();
     for (const [freq, depth] of [[0.55, this.wow], [6.3, this.flutter]]) {
       const lfo = ctx.createOscillator();
       lfo.frequency.value = freq;
@@ -133,7 +140,7 @@ export class Deck extends EventTarget {
 
     // Clean and saturated copies with the same latency, blended by the dial.
     this.clean = ctx.createGain();
-    this.dirty = ctx.createGain();
+    this.dirty = silent();
     const shaper = ctx.createWaveShaper();
     const curve = new Float32Array(1024);
     for (let i = 0; i < curve.length; i++) {
@@ -152,19 +159,21 @@ export class Deck extends EventTarget {
     const hissShape = Object.assign(ctx.createBiquadFilter(), { type: "bandpass" });
     hissShape.frequency.value = 5000;
     hissShape.Q.value = 0.4;
-    this.hiss = ctx.createGain();
+    this.hiss = silent();
     hissSource.connect(hissShape).connect(this.hiss);
     hissSource.start();
 
-    const mix = ctx.createGain();
+    this.tape = silent();
+    this.direct = ctx.createGain();
     this.analyser = Object.assign(ctx.createAnalyser(), { fftSize: 2048, smoothingTimeConstant: 0.8 });
 
+    source.connect(this.direct).connect(this.analyser);
     source.connect(split);
     merge.connect(this.highpass).connect(this.lowpass).connect(wobble);
-    wobble.connect(this.clean).connect(mix);
-    wobble.connect(shaper).connect(this.dirty).connect(mix);
-    this.hiss.connect(mix);
-    mix.connect(this.analyser).connect(ctx.destination);
+    wobble.connect(this.clean).connect(this.tape);
+    wobble.connect(shaper).connect(this.dirty).connect(this.tape);
+    this.hiss.connect(this.tape);
+    this.tape.connect(this.analyser).connect(ctx.destination);
 
     this.time = new Uint8Array(this.analyser.fftSize);
     this.freq = new Uint8Array(this.analyser.frequencyBinCount);
@@ -177,6 +186,8 @@ export class Deck extends EventTarget {
     if (!this.ctx) return;
     const now = this.ctx.currentTime;
     const ramp = (param, value) => param.setTargetAtTime(value, now, 0.04);
+    ramp(this.direct.gain, t === 0 ? 1 : 0);
+    ramp(this.tape.gain, t === 0 ? 0 : 1);
     const w = 1 - 0.85 * t;
     this.width.same.forEach((g) => ramp(g.gain, (1 + w) / 2));
     this.width.cross.forEach((g) => ramp(g.gain, (1 - w) / 2));
@@ -189,22 +200,6 @@ export class Deck extends EventTarget {
     ramp(this.clean.gain, 1 - 0.3 * t);
     ramp(this.dirty.gain, 0.35 * t);
     ramp(this.hiss.gain, t === 0 ? 0 : HISS_LEVEL * (0.25 + 0.75 * t) * (this.playing ? 1 : 0));
-  }
-
-  // Short mechanical "clunk" for the deck keys. Silent until audio is unlocked.
-  clunk() {
-    if (!this.ctx || this.ctx.state !== "running") return;
-    const ctx = this.ctx;
-    const buf = ctx.createBuffer(1, ctx.sampleRate * 0.08, ctx.sampleRate);
-    const d = buf.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.012));
-    const src = Object.assign(ctx.createBufferSource(), { buffer: buf });
-    const lp = Object.assign(ctx.createBiquadFilter(), { type: "lowpass" });
-    lp.frequency.value = 1400;
-    const g = ctx.createGain();
-    g.gain.value = 0.22;
-    src.connect(lp).connect(g).connect(ctx.destination);
-    src.start();
   }
 
   // Loudness of the current signal, 0 to 1, and the waveform/spectrum for drawing.
