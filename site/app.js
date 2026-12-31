@@ -1,4 +1,4 @@
-import { ALBUM, STORY, MADE, TOOLS, MORE_COLLABORATORS, DEMO_NOTE, TRACKS } from "./tracks.js";
+import { ALBUM, STORY, MADE, TOOLS, CREDITS, DEMO_NOTE, TRACKS } from "./tracks.js";
 import { Deck } from "./audio.js";
 import { HeroSignal, Cassette } from "./visuals.js";
 import { playTapeIntro } from "./intro.js";
@@ -84,8 +84,7 @@ function renderStatic() {
     return row;
   }));
 
-  const friends = [...new Set([...TRACKS.flatMap((t) => [...t.music, ...t.lyrics]), ...MORE_COLLABORATORS])].filter((n) => n !== "Dan Wahlin" && n !== "college friends");
-  $("[data-writers]").textContent = `Written by Dan Wahlin. Collaborations with ${friends.join(", ")}, and college friends from long ago. Michael Fox sang on the original demo of Silent Tears.`;
+  setText("[data-writers]", CREDITS);
 }
 
 // Shrinks the title so long names stay on the label's ruled line.

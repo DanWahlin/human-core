@@ -39,8 +39,8 @@ export const TOOLS = [
   { name: "GitHub Copilot", url: "https://github.com/features/copilot", use: "Help with audio analysis, audio repairs, mastering code, and this website" },
 ];
 
-// The page lists everyone in the song credits below. Add people here who are not in a song credit.
-export const MORE_COLLABORATORS = ["Danny Wahlin"];
+// Shown under the tools. The song cards use the music and lyrics credits in TRACKS, so keep the two in agreement.
+export const CREDITS = "Written by Dan Wahlin. Collaborations with Spike Xavier (No More DLL Hell and Story of Your Life), Heedy Wahlin (Reality), Michael Fox (Silent Tears), Marla Renfro and Todd Wahlin (Family of Friends), Danny Wahlin (Learning to Fall), and college friends from long ago (Hard to Say Goodbye). Spike Xavier wrote the lyrics, played guitar, and sang on the original demo of No More DLL Hell, and Michael Fox sang on the original demo of Silent Tears.";
 
 // Shown under the demo button.
 export const DEMO_NOTE = "Many of the demos were recorded at home, so expect some rough edges.";
