@@ -130,7 +130,7 @@ function renderTrack() {
   const demo = $('[data-action="demo"]');
   demo.hidden = !t.demo && !deck.recording;
   $("[data-demo-note]").hidden = !t.demo;
-  demo.textContent = deck.recording ? "Back to the new version" : "Hear the original demo";
+  demo.textContent = deck.recording ? "Back to the new version" : `Hear the ${t.demoName}`;
 
   $$("[data-track]").forEach((b) => (Number(b.dataset.track) === deck.index ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current")));
   setText("[data-mini-title]", `${pad(t.number)} · ${fullTitle(t)}`);
@@ -175,7 +175,7 @@ const actions = {
   rewind: () => deck.seekBy(-SEEK_STEP),
   forward: () => deck.seekBy(SEEK_STEP),
   flip: () => deck.load(TRACKS.findIndex((t) => t.side !== deck.track.side), deck.playing),
-  demo: () => (deck.recording ? deck.load(deck.index, true) : deck.playRecording(deck.track.demo, "original demo")),
+  demo: () => (deck.recording ? deck.load(deck.index, true) : deck.playRecording(deck.track.demo, deck.track.demoName)),
 };
 
 document.addEventListener("click", (event) => {

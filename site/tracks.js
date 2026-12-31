@@ -43,9 +43,9 @@ export const TOOLS = [
 export const CREDITS = "Written by Dan Wahlin. Collaborations with Spike Xavier (No More DLL Hell and Story of Your Life), Heedy Wahlin (Reality), Michael Fox (Silent Tears), Marla Renfro and Todd Wahlin (Family of Friends), Danny Wahlin (Learning to Fall), and college friends from long ago (Hard to Say Goodbye). Spike Xavier wrote the lyrics, played guitar, and sang on the original demo of No More DLL Hell, and Michael Fox sang on the original demo of Silent Tears.";
 
 // Shown under the demo button.
-export const DEMO_NOTE = "Many of the demos were recorded at home, so expect some rough edges.";
+export const DEMO_NOTE = "Many of these early recordings were made at home, so expect some rough edges.";
 
-// The original recordings, by song title. Every mix of a song gets the same "Hear the original demo" button.
+// The original recordings, by song title. Every mix of a song gets the same button.
 // Most of the files come from https://blog.codewithdan.com/trading-keyboards-for-keyboards/ (see build-media.sh).
 const DEMOS = {
   "Turn Around": "media/demos/turn-around-concept.mp3",
@@ -61,6 +61,10 @@ const DEMOS = {
   "No More DLL Hell": "media/demos/no-more-dll-hell.mp3",
   "Family of Friends": "media/demos/family-of-friends.mp3",
 };
+
+// Songs whose original recording is an early concept. Their button says "Hear the original song concept", and the
+// others say "Hear the original demo".
+const CONCEPTS = ["Turn Around"];
 
 const DAN = "Dan Wahlin";
 
@@ -104,6 +108,7 @@ export const TRACKS = [
     story: "" },
 ].map((track, i) => ({
   written: "", story: "", mix: "", demo: DEMOS[track.title] ?? "",
+  demoName: CONCEPTS.includes(track.title) ? "original song concept" : "original demo",
   ...track,
   number: i + 1,
   side: i < 8 ? "A" : "B",
