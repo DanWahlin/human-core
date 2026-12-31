@@ -43,7 +43,10 @@ export const TOOLS = [
 // The song cards use the credits in TRACKS and DEMO_PLAYERS, so keep them in agreement with this list.
 export const PEOPLE_INTRO = "AI rebuilt the sound. These are the people who made the songs.";
 export const PEOPLE = [
-  { name: "Dan Wahlin", did: [{ role: "Wrote or co-wrote the music for every song, and the lyrics for most of them" }] },
+  { name: "Dan Wahlin", did: [
+    { role: "Wrote or co-wrote the music for every song, and the lyrics for most of them" },
+    { role: "Sang on every original demo except No More DLL Hell and Silent Tears" },
+  ] },
   { name: "Spike Xavier", did: [
     { song: "No More DLL Hell", role: "Wrote the lyrics, co-wrote the music, and sang and played guitar on the original demo" },
     { song: "Story of Your Life", role: "Wrote the lyrics" },
@@ -52,7 +55,7 @@ export const PEOPLE = [
   { name: "Michael Fox", did: [{ song: "Silent Tears", role: "Co-wrote the song and sang on the original demo" }] },
   { name: "Marla Renfro", did: [{ song: "Family of Friends", role: "Wrote the lyrics" }] },
   { name: "Todd Wahlin", did: [{ song: "Family of Friends", role: "Played drums on the original recording" }] },
-  { name: "Danny Wahlin", did: [{ song: "Learning to Fall", role: "Collaborated on the song" }] },
+  { name: "Danny Wahlin", did: [{ song: "Learning to Fall", role: "Sang on part of the original demo" }] },
   { name: "College friends", did: [{ song: "Hard to Say Goodbye", role: "Helped write the lyrics, long ago" }] },
 ];
 
@@ -60,6 +63,7 @@ export const PEOPLE = [
 const DEMO_PLAYERS = {
   "No More DLL Hell": "Spike Xavier (vocals and guitar)",
   "Silent Tears": "Michael Fox (vocals)",
+  "Learning to Fall": "Danny Wahlin (some vocals)",
   "Family of Friends": "Todd Wahlin (drums)",
 };
 
