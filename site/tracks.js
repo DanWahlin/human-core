@@ -50,6 +50,7 @@ export const PEOPLE = [
   { name: "Spike Xavier", did: [
     { song: "No More DLL Hell", role: "Wrote the lyrics, co-wrote the music, and sang and played guitar on the original demo" },
     { song: "Story of Your Life", role: "Wrote the lyrics" },
+    { song: "No Shame in Crying", role: "Played rhythm guitar on the original demo" },
   ] },
   { name: "Heedy Wahlin", did: [{ song: "Reality", role: "Co-wrote the song" }] },
   { name: "Michael Fox", did: [{ song: "Silent Tears", role: "Co-wrote the song and sang on the original demo" }] },
@@ -61,6 +62,7 @@ export const PEOPLE = [
 
 // Who else is on the original recording, by song title. Shown on the song card.
 const DEMO_PLAYERS = {
+  "No Shame in Crying": "Spike Xavier (rhythm guitar)",
   "No More DLL Hell": "Spike Xavier (vocals and guitar)",
   "Silent Tears": "Michael Fox (vocals)",
   "Learning to Fall": "Danny Wahlin (some vocals)",
