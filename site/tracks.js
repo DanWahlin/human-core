@@ -26,7 +26,7 @@ export const STORY = [
 
 export const MADE = [
   { step: "Written and Recorded", text: "By humans across decades: the human core. AI didn't write the lyrics, and it kept the melodies." },
-  { step: "Rebuilt", text: "The original songs were run through AI to produce them and enhance what was there." },
+  { step: "Rebuilt", text: "AI worked as the producer, the band, and the mixing engineer. It gave me ideas for new arrangements and used instruments and vocals built on the original demo sounds and voices." },
   { step: "Finished", text: "Every track was modified and checked by Dan. Issues discovered were repaired and a custom mastering process was written so the album had a consistent sound." },
 ];
 
