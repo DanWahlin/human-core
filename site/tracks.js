@@ -68,7 +68,7 @@ const DEMO_PLAYERS = {
 };
 
 // Shown under the demo button.
-export const DEMO_NOTE = "Many of these early recordings were made at home, so expect some rough edges.";
+export const DEMO_NOTE = "Many of these early recordings were made at home, so there are plenty of rough edges.";
 
 // The original recordings, by song title. Every mix of a song gets the same button.
 // Most of the files come from https://blog.codewithdan.com/trading-keyboards-for-keyboards/ (see build-media.sh).
