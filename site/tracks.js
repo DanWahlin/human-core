@@ -17,7 +17,7 @@ export const ALBUM = {
 // The artist bio, split into the beats that the story section reveals one at a time.
 // Write a link as [text](https://address).
 export const STORY = [
-  "The songs existed long before the name. In fact, one of the songs on the album was first written in 1985.",
+  "The songs existed long before the name. In fact, one of the songs on the album was written in 1985.",
   "[Dan Wahlin](https://x.com/danwahlin) wrote and recorded them in the '80s, '90s, and 2000s, some with friends. Then he left them alone.",
   "Years later he returned and ran them through AI and some custom processes he built.",
   "Not to replace what was already there, but to surface something that had been at the core all along.",
