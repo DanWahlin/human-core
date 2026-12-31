@@ -1,8 +1,6 @@
-# Songs stay on this computer. build-media.sh copies them into site/media.
-*.mp3
+# The site uses MP3s. The full-size masters stay on this computer.
 *.wav
 *.flac
-*.m4a
 
 .DS_Store
 __pycache__/

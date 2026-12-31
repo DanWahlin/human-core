@@ -11,11 +11,11 @@ It is a static site with no build step and no framework. The `site` folder is th
 | `site/visuals.js`, `site/intro.js` | The live voice wave, the cassette, and the opening animation |
 | `build-media.sh`, `tools/` | Prepare the artwork, songs, and demos in `site/media` |
 
-## The songs are not in this repo
+## Songs and artwork
 
-Git ignores all audio files. A fresh clone shows the page, but it has no music. To add the music, run `zsh build-media.sh` on a computer that has the masters. It needs macOS, [uv](https://docs.astral.sh/uv/), and [FFmpeg](https://ffmpeg.org/). To use other folders, set `MP3` (the numbered masters) and `ART` (the source artwork).
+The songs, original demos, and artwork are in `site/media`, so any static host can publish the `site` folder straight from this repo.
 
-Because of this, a host that builds the site from Git publishes it without music. Publish the `site` folder from the computer that has the audio.
+To update them after a master or the artwork changes, run `zsh build-media.sh` on a computer that has the masters, then commit the changes. It needs macOS, [uv](https://docs.astral.sh/uv/), and [FFmpeg](https://ffmpeg.org/). To use other folders, set `MP3` (the numbered masters) and `ART` (the source artwork). Git keeps every old version of a song, so commit a song only when it is final.
 
 ## Run it
 

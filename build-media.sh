@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Builds site/media: the artwork, the mastered songs, and the original demos. The songs and demos are not in Git.
+# Builds site/media: the artwork, the mastered songs, and the original demos.
 # Run it again after a master or the artwork changes. Usage: zsh build-media.sh
 set -euo pipefail
 
