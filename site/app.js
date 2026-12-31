@@ -4,6 +4,7 @@ import { HeroSignal, Cassette } from "./visuals.js";
 import { playTapeIntro } from "./intro.js";
 
 const SEEK_STEP = 15;
+const END_MARGIN = 5; // Seconds. A song saved this close to its end starts again from the beginning.
 const LABEL_WIDTH = 330;
 const STORY_PLACEHOLDER = "The story behind this song is coming soon.";
 
@@ -15,7 +16,21 @@ const songTitle = (t) => (t.feat ? `${t.title} (feat. ${t.feat})` : t.title);
 const fullTitle = (t) => (t.mix ? `${songTitle(t)} (${t.mix})` : songTitle(t));
 const setText = (sel, text) => $$(sel).forEach((el) => (el.textContent = text));
 
-const deck = new Deck(TRACKS);
+// Remembers the song and the position in this browser, so a refresh or a later visit continues from there.
+const PLACE_KEY = "human-core-place";
+const trackId = (t) => `${t.title}|${t.mix}`;
+function readPlace() {
+  try {
+    const { id, time } = JSON.parse(localStorage.getItem(PLACE_KEY)) ?? {};
+    const index = TRACKS.findIndex((t) => trackId(t) === id);
+    return index < 0 ? { index: 0, time: 0 } : { index, time: Number(time) || 0 };
+  } catch {
+    return { index: 0, time: 0 }; // Storage is blocked or damaged.
+  }
+}
+const place = readPlace();
+
+const deck = new Deck(TRACKS, place.index);
 const hero = new HeroSignal($(".hero-signal"), deck, { art: $(".hero-art"), text: $(".hero-bottom") });
 playTapeIntro($(".hero-art"));
 const cassette = new Cassette($(".cassette"), deck);
@@ -273,6 +288,30 @@ age.addEventListener("input", () => {
   document.body.style.setProperty("--age", v / 100);
 });
 age.setAttribute("aria-valuetext", ageLabel(0));
+
+// The saved position waits here until the song's length is known.
+let resumeAt = place.time;
+function savePlace() {
+  if (deck.recording) return;
+  try {
+    localStorage.setItem(PLACE_KEY, JSON.stringify({ id: trackId(deck.track), time: Math.floor(resumeAt || deck.audio.currentTime) }));
+  } catch {
+    // Storage is blocked or full. The player works without it.
+  }
+}
+deck.addEventListener("loadedmetadata", () => {
+  if (!resumeAt) return;
+  if (resumeAt < deck.audio.duration - END_MARGIN) deck.audio.currentTime = resumeAt;
+  resumeAt = 0;
+  renderPlayState();
+});
+deck.addEventListener("track", () => {
+  resumeAt = 0;
+  savePlace();
+});
+deck.addEventListener("pause", savePlace);
+addEventListener("pagehide", savePlace);
+document.addEventListener("visibilitychange", () => document.hidden && savePlace());
 
 deck.addEventListener("track", renderTrack);
 for (const type of ["play", "pause"]) deck.addEventListener(type, renderPlayState);

@@ -7,7 +7,7 @@ const WOW_DEPTH = 0.0016;
 const FLUTTER_DEPTH = 0.00022;
 
 export class Deck extends EventTarget {
-  constructor(tracks) {
+  constructor(tracks, start = 0) {
     super();
     this.tracks = tracks;
     this.index = 0;
@@ -24,7 +24,7 @@ export class Deck extends EventTarget {
     this.audio.addEventListener("error", () => this.audio.pause());
     // Hiss follows playback, so a paused tape is silent.
     for (const type of ["play", "pause"]) this.audio.addEventListener(type, () => this.setAge(this.age));
-    this.load(0, false);
+    this.load(start, false);
   }
 
   dispatch(type) {
