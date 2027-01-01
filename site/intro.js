@@ -1,7 +1,10 @@
 // The opening: at first there is only the cassette. Then the tape flies out of both reels and forms
-// the head, and the voice wave leaves the mouth. The art behind shows only the cassette, and a canvas
-// draws the tape over it, using a map that says when each pixel of tape appears; see tools/tape-intro.py.
+// the head, and the head speaks: the voice wave leaves the mouth in syllables, and the same voice becomes the name.
+// The art behind shows only the cassette, and a canvas draws the tape and the voice over it, using a map that says
+// when each pixel of tape appears; see tools/tape-intro.py.
 // Without WebGL, or with reduced motion, the full art simply shows.
+
+import { MOUTH, SYLLABLES } from "./visuals.js";
 
 // Small screens and touch screens get the smaller art, as in styles.css.
 const small = matchMedia("(pointer: coarse), (max-width: 700px)").matches;
@@ -12,8 +15,10 @@ const MAX_SCALE = small ? 1.25 : 2; // canvas pixels per CSS pixel
 // The tape starts this long after the cassette has fully faded in. The fade length itself is read
 // from the .hero-art opacity transition in styles.css, so the two cannot drift apart.
 const PAUSE_AFTER_FADE = 0.15;
-// [seconds from the start, how far along the map]. The map puts the tape at 0.02 to 0.84 and the wave at 0.87 to 1.
-const KEYS = [[0, 0], [2.5, 0.85], [2.7, 0.865], [3.3, 1.04]];
+// The map puts the tape at 0.02 to 0.84 and the wave at 0.87 to 1, so at TAPE_END the head is complete and silent.
+const TAPE_SECONDS = 2.5;
+const TAPE_END = 0.865;
+const VOICE_SECONDS = 2.3; // from the first syllable until the wave rests in its place
 const FADE_OUT = 600;
 
 const VERTEX = `
@@ -28,6 +33,56 @@ precision mediump float;
 varying vec2 uv;
 uniform sampler2D full, order;
 uniform float t;
+uniform float voice; // seconds since the first syllable; negative while the light gathers at the lips
+uniform vec2 mouth;
+uniform vec2 beats[BEATS]; // time and strength of each syllable
+const float REACH = 0.235; // from the mouth to the far end of the wave
+
+// How strong the voice is at a place the sound needs "delay" seconds to reach.
+float said(float delay) {
+  float sum = 0.0;
+  for (int i = 0; i < BEATS; i++) {
+    float x = (voice - delay - beats[i].x - 0.06) / 0.075;
+    sum += beats[i].y * exp(-x * x);
+  }
+  return sum;
+}
+
+vec3 speech(vec2 p, float rest) {
+  vec3 light = vec3(0.0);
+  float r = length(p);
+  // The lips glow with each syllable, and a little just before the first.
+  float breath = smoothstep(-0.35, 0.0, voice) * (1.0 - smoothstep(0.0, 0.3, voice));
+  light += vec3(1.0, 0.66, 0.3) * exp(-r * r / 0.00022) * (0.8 * breath + 0.9 * said(0.0));
+  if (p.x > 0.0 || voice < 0.0) return light;
+
+  // The wave slides out of the mouth, its far end first. Each syllable makes it swell as it passes.
+  float d = -p.x / REACH;
+  float sent = 1.0 - pow(1.0 - clamp(voice / 1.35, 0.0, 1.0), 2.0);
+  float from = d + 1.0 - sent;
+  if (from < 1.0 && abs(p.y) < 0.12) {
+    float swell = said(d * 0.5);
+    float tall = mix(0.3 + 3.0 * swell, 1.0, rest);
+    vec3 wave = texture2D(full, mouth + vec2(-from * REACH, p.y / tall)).rgb;
+    wave = max(wave - vec3(0.07, 0.09, 0.15), 0.0) * (1.0 + 1.1 * swell * (1.0 - rest));
+    light += wave * smoothstep(0.0, 0.05, d) * step(abs(p.y / tall), 0.05);
+  }
+
+  // Each syllable also sends out a thin ring of sound, which fades as it grows.
+  if (r < 0.27) {
+    float fan = pow(max(-p.x / max(r, 0.0001), 0.0), 2.5);
+    for (int i = 0; i < BEATS; i++) {
+      float age = voice - beats[i].x;
+      if (age > 0.0 && age < 0.95) {
+        float x = (r - 0.012 - age * 0.27) / (0.0014 + 0.003 * age);
+        float fade = 1.0 - age / 0.95;
+        light += vec3(1.0, 0.62, 0.26) * exp(-x * x) * fade * fade * fan * beats[i].y * 0.8;
+      }
+    }
+  }
+  return light;
+}
+
 void main() {
   vec4 a = texture2D(full, uv);
   float d = texture2D(order, uv).r;
@@ -35,20 +90,20 @@ void main() {
   // A hot spot at the leading end of each strand, only on the tape itself, gone as the strands meet.
   float tape = clamp((dot(a.rgb, vec3(0.3, 0.5, 0.2)) - 0.06) * 6.0, 0.0, 1.0) * step(0.006, d);
   float tip = exp(-pow((d - t + 0.01) / 0.012, 2.0)) * tape * (1.0 - smoothstep(0.8, 0.86, t));
-  gl_FragColor = vec4(a.rgb * shown + tip * 0.9 * vec3(1.0, 0.62, 0.25), max(a.a * shown, tip * 0.9));
+  // At rest, the wave is exactly the one in the art.
+  float rest = smoothstep(1.5, 2.2, voice);
+  shown = max(shown, step(0.867, d) * rest);
+  vec3 light = voice > -0.35 ? speech(uv - mouth, rest) * (1.0 - rest) : vec3(0.0);
+  // Safari does not draw light that has no opacity of its own.
+  light = min(light, 1.0);
+  float glow = max(light.r, max(light.g, light.b));
+  gl_FragColor = vec4(a.rgb * shown + tip * 0.9 * vec3(1.0, 0.62, 0.25) + light, max(max(a.a * shown, tip * 0.9), glow));
 }`;
 
+// How far along the map the tape is: fast out of the reels, slowing as it arrives.
 function progress(seconds) {
-  if (seconds <= KEYS[0][0]) return KEYS[0][1];
-  for (let i = 1; i < KEYS.length; i++) {
-    const [s0, v0] = KEYS[i - 1];
-    const [s1, v1] = KEYS[i];
-    if (seconds <= s1) {
-      const x = (seconds - s0) / (s1 - s0);
-      return v0 + (v1 - v0) * (1 - (1 - x) ** 2); // fast out of the reels, slowing as it arrives
-    }
-  }
-  return KEYS.at(-1)[1];
+  const x = Math.min(1, Math.max(0, seconds / TAPE_SECONDS));
+  return TAPE_END * (1 - (1 - x) ** 2);
 }
 
 // Decoded away from the main thread, so the page does not stop while it happens.
@@ -94,8 +149,11 @@ export function splitName(wordmark) {
   }
 }
 
-// The class is set in index.html before the first paint, and removed here when the intro ends or is skipped.
-const endIntro = () => document.documentElement.classList.remove("tape-intro");
+// index.html sets both classes before the first paint. "before-voice" hides the name until the head speaks, and
+// "tape-intro" keeps the art behind without its tape. Both go at once when the intro is skipped.
+const { classList } = document.documentElement;
+const startVoice = () => classList.remove("before-voice");
+const endIntro = () => classList.remove("tape-intro", "before-voice");
 
 // Waits until the art starts to fade in, and returns that time.
 const artShown = (art) => new Promise((done) => {
@@ -114,9 +172,9 @@ function fadeSeconds(art) {
   return i < 0 ? 0 : durations[i % durations.length] + delays[i % delays.length];
 }
 
-// Resolves when the head is complete (at once when the intro is skipped).
-export async function playTapeIntro(art) {
-  if (!document.documentElement.classList.contains("tape-intro")) return;
+// Calls onVoice when the head starts to speak (not when the intro is skipped).
+export async function playTapeIntro(art, onVoice) {
+  if (!classList.contains("tape-intro")) return;
   const canvas = Object.assign(document.createElement("canvas"), { className: "hero-intro" });
   const gl = canvas.getContext("webgl", { antialias: false, depth: false, powerPreference: "high-performance" });
   if (!gl) return endIntro();
@@ -131,7 +189,7 @@ export async function playTapeIntro(art) {
 
   const program = gl.createProgram();
   gl.attachShader(program, shader(gl, gl.VERTEX_SHADER, VERTEX));
-  gl.attachShader(program, shader(gl, gl.FRAGMENT_SHADER, FRAGMENT));
+  gl.attachShader(program, shader(gl, gl.FRAGMENT_SHADER, `#define BEATS ${SYLLABLES.length}\n${FRAGMENT}`));
   gl.linkProgram(program);
   gl.useProgram(program);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
@@ -146,7 +204,10 @@ export async function playTapeIntro(art) {
   });
   gl.uniform4f(gl.getUniformLocation(program, "area"), AREA.u, AREA.v, AREA.w, AREA.h);
   Object.assign(canvas.style, { left: `${AREA.u * 100}%`, top: `${AREA.v * 100}%`, width: `${AREA.w * 100}%`, height: `${AREA.h * 100}%` });
+  gl.uniform2f(gl.getUniformLocation(program, "mouth"), MOUTH.u, MOUTH.v);
+  gl.uniform2fv(gl.getUniformLocation(program, "beats"), SYLLABLES.flat());
   const tLoc = gl.getUniformLocation(program, "t");
+  const voiceLoc = gl.getUniformLocation(program, "voice");
   art.append(canvas);
 
   const start = Math.max(performance.now(), (await artShown(art)) + (fadeSeconds(art) + PAUSE_AFTER_FADE) * 1000);
@@ -160,9 +221,15 @@ export async function playTapeIntro(art) {
         gl.viewport(0, 0, canvas.width, canvas.height);
       }
       const seconds = (now - start) / 1000;
+      const voice = seconds - TAPE_SECONDS;
+      if (voice >= 0 && classList.contains("before-voice")) {
+        startVoice();
+        onVoice?.();
+      }
       gl.uniform1f(tLoc, progress(seconds));
+      gl.uniform1f(voiceLoc, voice);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      if (seconds < KEYS.at(-1)[0]) requestAnimationFrame(frame);
+      if (voice < VOICE_SECONDS) requestAnimationFrame(frame);
       else done();
     };
     requestAnimationFrame(frame);

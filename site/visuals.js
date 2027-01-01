@@ -4,8 +4,13 @@ const AMBER = "255, 169, 77";
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
 // Where things are in the square cover art, as fractions of its width and height (measured from the image).
-const MOUTH = { u: 0.322, v: 0.49 };
+export const MOUTH = { u: 0.322, v: 0.4985 };
 const WAVE_START = 0.115;
+// The first words, in the rhythm of "A voice came from yes-ter-day": [seconds, strength] of each syllable.
+export const SYLLABLES = [[0, 0.55], [0.2, 1], [0.48, 0.75], [0.7, 0.5], [0.92, 1], [1.12, 0.6], [1.3, 0.9]];
+// After the first words, the live wave comes up between these times (seconds).
+const LIVE_FROM = 1.8;
+const LIVE_FULL = 3;
 const HEAD = { u: 0.5, v: 0.4 };
 // The open space inside the head outline, where the name goes.
 const CORE = { u: 0.535, v: 0.375 };
@@ -23,6 +28,9 @@ const SCENE = { u0: -1.7, u1: 2.7, v0: -0.3, v1: 1.6 };
 const WAVE_REACH = 0.1;
 const SPARK_REACH = 300;
 const BARS = 64;
+const TRAVEL = 0.9; // seconds for a sound to go from the mouth to the end of the wave
+// Each bar has its own height, so that the wave looks like a voice and not like a fence.
+const BAR_SHAPE = Array.from({ length: BARS }, (_, i) => 0.3 + 0.7 * Math.abs(Math.sin(i * 12.9898) * Math.cos(i * 4.1)));
 const GLOW = 18; // room around a drawn shape for its glow, in CSS pixels
 
 // A shape with its glow, drawn once and then copied. Blurring every bar in every frame is far too slow on a tablet.
@@ -55,6 +63,10 @@ export class HeroSignal {
     this.glow = this.hero.querySelector(".hero-glow");
     this.level = 0;
     this.bass = 0;
+    this.average = 0;
+    this.sound = new Float32Array(BARS + 1); // the last sounds, from the mouth outward
+    this.moved = 0;
+    this.spoken = Infinity; // seconds since the first words started
     this.sparks = [];
     this.visible = true;
     const ro = new ResizeObserver(() => this.resize());
@@ -133,11 +145,41 @@ export class HeroSignal {
     return [this.ox + u * this.s, this.oy + v * this.s];
   }
 
+  // Called when the first words start (see intro.js), which draw their own wave. This adds the sparks.
+  speak() {
+    this.spoken = 0;
+  }
+
+  // Loudness now, or a quiet murmur in phrases while nothing plays.
+  voiceNow(t, lv) {
+    if (reducedMotion.matches) return lv ? this.level : 0;
+    if (!lv) return 0.36 * (0.4 + 0.6 * Math.max(0, Math.sin(t * 1.3))) * (0.55 + 0.45 * Math.sin(t * 8.3)) * (0.75 + 0.25 * Math.sin(t * 3.1));
+    return this.level * Math.min(1.7, (lv.rms / Math.max(this.average, 0.02)) ** 2);
+  }
+
+  addSpark(speed) {
+    const [mx, my] = this.at(MOUTH.u, MOUTH.v);
+    this.sparks.push({ x: mx - 6, y: my + (Math.random() - 0.5) * this.s * 0.02, vx: -(40 + Math.random() * 120) * speed, vy: (Math.random() - 0.5) * 18 * speed, life: 1 });
+  }
+
   frame(dt, t, lv) {
     if (!this.visible || !this.s) return;
     const ease = 1 - Math.exp(-dt * 10);
     this.level += ((lv ? Math.min(1, lv.rms * 3.2) : 0) - this.level) * ease;
     this.bass += ((lv ? lv.bass : 0) - this.bass) * ease;
+    this.average += ((lv ? lv.rms : 0) - this.average) * (1 - Math.exp(-dt * 1.5));
+
+    // Each sound starts at the mouth and moves away from it.
+    this.moved += (dt * BARS) / TRAVEL;
+    const steps = Math.min(BARS, Math.floor(this.moved));
+    this.moved %= 1;
+    if (steps) {
+      this.sound.copyWithin(steps, 0);
+      this.sound.fill(this.voiceNow(t, lv), 0, steps);
+    }
+    const before = this.spoken;
+    this.spoken += dt;
+    const live = Math.min(1, Math.max(0, (this.spoken - LIVE_FROM) / (LIVE_FULL - LIVE_FROM)));
 
     // The head breathes with the low end.
     const breath = (0.16 * this.bass ** 1.5).toFixed(3);
@@ -151,14 +193,14 @@ export class HeroSignal {
     // The voice wave from the mouth.
     const [mx, my] = this.at(MOUTH.u, MOUTH.v);
     const [sx] = this.at(WAVE_START, MOUTH.v);
-    const idle = reducedMotion.matches ? 0 : 0.12 + 0.06 * Math.sin(t * 1.7);
     for (let i = 0; i < BARS; i++) {
       const f = i / (BARS - 1);
       const x = sx + (mx - sx) * f;
       const envelope = Math.sin(Math.PI * Math.min(1, f * 1.08)) ** 1.4;
       const bin = lv ? lv.freq[2 + Math.floor((1 - f) ** 1.6 * 180)] / 255 : 0;
-      const jitter = reducedMotion.matches ? 1 : 0.75 + 0.25 * Math.sin(t * 9 + i * 1.7);
-      const amp = this.s * 0.045 * envelope * (idle * jitter + bin * this.level * 1.6);
+      const age = BARS - 1 - i; // steps since this sound left the mouth
+      const said = this.sound[age + 1] + (this.sound[age] - this.sound[age + 1]) * this.moved;
+      const amp = this.s * 0.045 * envelope * live * said * BAR_SHAPE[i] * (lv ? 2.2 * bin : 1);
       if (!(amp >= 0.4)) continue;
       c.globalAlpha = 0.25 + 0.6 * Math.min(1, amp / (this.s * 0.02));
       this.drawBar(x, my, amp);
@@ -166,8 +208,9 @@ export class HeroSignal {
 
     // Sparks leave the mouth and drift into yesterday.
     if (!reducedMotion.matches) {
-      if (lv && Math.random() < this.level * 1.4 * Math.min(2, dt * 60)) {
-        this.sparks.push({ x: mx - 6, y: my + (Math.random() - 0.5) * this.s * 0.02, vx: -(40 + Math.random() * 120), vy: (Math.random() - 0.5) * 18, life: 1 });
+      if (lv && Math.random() < this.level * 1.4 * Math.min(2, dt * 60)) this.addSpark(1);
+      for (const [when, strength] of SYLLABLES) {
+        if (before <= when && this.spoken > when) for (let n = 0; n < strength * 7; n++) this.addSpark(1 + Math.random() * 1.4);
       }
       for (const p of this.sparks) {
         p.x += p.vx * dt;

@@ -33,7 +33,7 @@ const place = readPlace();
 const deck = new Deck(TRACKS, place.index);
 const hero = new HeroSignal($(".hero-signal"), deck, { art: $(".hero-art"), scene: $(".hero-scene"), text: $(".hero-bottom") });
 splitName($(".wordmark"));
-playTapeIntro($(".hero-art"));
+playTapeIntro($(".hero-art"), () => hero.speak());
 const cassette = new Cassette($(".cassette"), deck);
 const seek = $("[data-seek]");
 let seeking = false;
@@ -402,8 +402,8 @@ function loop(now) {
   if (now - last < FRAME_MS - 4) return;
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
-  // The opening animation has the screen to itself.
-  if (document.documentElement.classList.contains("tape-intro")) return;
+  // The opening animation has the screen to itself until the head speaks.
+  if (document.documentElement.classList.contains("before-voice")) return;
   const lv = hero.visible || cassette.visible ? deck.levels() : null;
   hero.frame(dt, now / 1000, lv);
   const sideP = cassette.frame(dt, lv);
