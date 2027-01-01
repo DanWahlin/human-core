@@ -13,6 +13,8 @@ const CORE = { u: 0.535, v: 0.375 };
 // and from the top of the head to the bottom of the cassette. Below it is only the floor.
 const CONTENT = { u0: 0.1, u1: 0.74, v0: 0.21, v1: 0.89 };
 const HEAD_CENTER_U = 0.51;
+// A phone on its side is too short for the title under the head, so they go side by side. The same test is in styles.css.
+const sideBySide = matchMedia("(orientation: landscape) and (min-width: 560px) and (max-height: 560px)");
 // The wide backdrop, in the same units: the art's wall and table, continued past its edges (tools/wide-scene.py).
 const SCENE = { u0: -1.7, u1: 2.7, v0: -0.3, v1: 1.6 };
 
@@ -99,14 +101,17 @@ export class HeroSignal {
 
   // Size the art so the head and cassette fill the space above the title, with the head on the
   // page's centre line. On narrow screens the art is limited by the width and moves right just
-  // enough to keep the start of the voice wave on screen.
+  // enough to keep the start of the voice wave on screen. Side by side, the art fills the left half.
   layoutArt() {
     const { w, h } = this;
     const c = CONTENT;
     const top = h * 0.03;
-    const room = Math.max(0, this.text.offsetTop - top - h * 0.02);
-    const s = Math.min(room / (c.v1 - c.v0), (w * 0.96) / (c.u1 - c.u0));
-    const ox = Math.min(Math.max(w / 2 - HEAD_CENTER_U * s, w * 0.02 - c.u0 * s), w * 0.98 - c.u1 * s);
+    const beside = sideBySide.matches;
+    const room = beside ? h * 0.9 : Math.max(0, this.text.offsetTop - top - h * 0.02);
+    const width = beside ? w / 2 : w;
+    const center = beside ? (c.u0 + c.u1) / 2 : HEAD_CENTER_U;
+    const s = Math.min(room / (c.v1 - c.v0), (width * 0.96) / (c.u1 - c.u0));
+    const ox = Math.min(Math.max(width / 2 - center * s, width * 0.02 - c.u0 * s), width * 0.98 - c.u1 * s);
     const oy = top + (room - (c.v1 - c.v0) * s) / 2 - c.v0 * s;
     Object.assign(this, { s, ox, oy });
     Object.assign(this.art.style, { width: `${s}px`, height: `${s}px`, translate: `${ox}px ${oy}px` });

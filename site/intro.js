@@ -75,6 +75,25 @@ function texture(gl, unit, img) {
   }
 }
 
+// Puts each letter of the name in its own box with a bar of sound, for the animation in styles.css that follows the tape:
+// the voice enters the head at the mouth, and its bars become the letters. Screen readers get the whole words.
+export function splitName(wordmark) {
+  let order = 0;
+  for (const word of wordmark.querySelectorAll(".human, .core")) {
+    const text = word.textContent;
+    const letters = document.createElement("span");
+    letters.setAttribute("aria-hidden", "true");
+    letters.append(...[...text].map((letter, i) => {
+      const box = Object.assign(document.createElement("span"), { className: "letter" });
+      box.style.setProperty("--order", order++);
+      box.style.setProperty("--from-middle", i - (text.length - 1) / 2);
+      box.append(document.createElement("i"), Object.assign(document.createElement("b"), { textContent: letter }));
+      return box;
+    }));
+    word.replaceChildren(Object.assign(document.createElement("span"), { className: "visually-hidden", textContent: text }), letters);
+  }
+}
+
 // The class is set in index.html before the first paint, and removed here when the intro ends or is skipped.
 const endIntro = () => document.documentElement.classList.remove("tape-intro");
 

@@ -1,7 +1,7 @@
 import { ALBUM, STORY, MADE, TOOLS, PEOPLE, PEOPLE_INTRO, DEMO_NOTE, TRACKS } from "./tracks.js";
 import { Deck, recordingUrl } from "./audio.js";
 import { HeroSignal, Cassette } from "./visuals.js";
-import { playTapeIntro } from "./intro.js";
+import { playTapeIntro, splitName } from "./intro.js";
 
 const SEEK_STEP = 15;
 const END_MARGIN = 5; // Seconds. A song saved this close to its end starts again from the beginning.
@@ -32,6 +32,7 @@ const place = readPlace();
 
 const deck = new Deck(TRACKS, place.index);
 const hero = new HeroSignal($(".hero-signal"), deck, { art: $(".hero-art"), scene: $(".hero-scene"), text: $(".hero-bottom") });
+splitName($(".wordmark"));
 playTapeIntro($(".hero-art"));
 const cassette = new Cassette($(".cassette"), deck);
 const seek = $("[data-seek]");
