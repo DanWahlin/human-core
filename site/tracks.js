@@ -53,7 +53,7 @@ export const PEOPLE = [
     { song: "No Shame in Crying", role: "Played rhythm guitar on the original demo" },
   ] },
   { name: "Heedy Wahlin", did: [{ song: "Reality", role: "Co-wrote the song" }] },
-  { name: "Michael Fox", did: [{ song: "Silent Tears", role: "Co-wrote the song and sang on the original demo" }] },
+  { name: "Michael Fox", did: [{ song: "Silent Tears", role: "Co-wrote the lyrics and sang on the original demo" }] },
   { name: "Marla Renfro", did: [{ song: "Family of Friends", role: "Wrote the lyrics" }] },
   { name: "Todd Wahlin", did: [{ song: "Family of Friends", role: "Played drums on the original recording" }] },
   { name: "Danny Wahlin", did: [{ song: "Learning to Fall", role: "Sang on part of the original demo" }] },
