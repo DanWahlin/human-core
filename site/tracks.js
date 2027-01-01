@@ -127,7 +127,7 @@ export const TRACKS = [
   { title: "Reality", seconds: 265, music: [DAN, "Heedy Wahlin"], lyrics: [DAN, "Heedy Wahlin"] },
   { title: "Love and Caring", seconds: 241.3, music: [DAN], lyrics: [DAN] },
   { title: "Please Tell Me Why", seconds: 269.4, music: [DAN], lyrics: [DAN] },
-  { title: "Silent Tears", seconds: 300.62, music: [DAN, "Michael Fox"], lyrics: [DAN, "Michael Fox"] },
+  { title: "Silent Tears", seconds: 300.62, music: [DAN], lyrics: [DAN, "Michael Fox"] },
   { title: "Hard to Say Goodbye", seconds: 235.53, music: [DAN], lyrics: [DAN, "college friends"] },
   { title: "The Shape You Left Behind", seconds: 328.8, music: [DAN], lyrics: [DAN] },
   { title: "No More DLL Hell", feat: "Spike Xavier", seconds: 197.6, music: [DAN, "Spike Xavier"], lyrics: ["Spike Xavier"] },
