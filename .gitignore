@@ -6,3 +6,6 @@
 __pycache__/
 .wrangler/
 node_modules/
+
+# Made by build-media.sh on the way to the files in site/media.
+.build/

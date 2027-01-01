@@ -21,6 +21,15 @@ To update them after a master or the artwork changes, run `zsh build-media.sh` o
 
 Phones stop Web Audio when the screen turns off. So on touch devices the songs play straight from an audio element, and they keep playing with the screen off. The moving pictures use loudness data that `tools/levels.py` makes in advance. The time dial needs Web Audio, so a song can stop with the screen off while the dial is above zero.
 
+## Slow screens
+
+The page must stay smooth on slow devices, such as a car screen. Keep these rules when you change it:
+
+- Move things with `transform` and `opacity` only. Do not animate a blur, a shadow, a mask, or a size.
+- Keep canvases small. The voice wave's canvas covers only the wave, and its glow is drawn once and then copied.
+- Draw nothing that is off screen or has not changed. Touch screens draw at most 30 times a second.
+- Touch screens get the `-small` pictures in `site/media`.
+
 ## Run it
 
 ```sh

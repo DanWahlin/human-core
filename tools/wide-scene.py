@@ -1,6 +1,6 @@
 # Makes the wide hero backdrop: the wall and the table of the square cover art, continued past all four sides.
 #   media/scene.webp        for desktop
-#   media/scene-small.webp  for phones
+#   media/scene-small.webp  for phones and tablets
 # It uses the art without the tape (cover-art-notape.jpg), so in the middle it matches the art laid over it.
 # The light is continued smoothly from the edges of the art, and the surface detail is rebuilt from strips
 # of its left and right sides. Run by build-media.sh.
@@ -14,7 +14,9 @@ src, out_large, out_small = sys.argv[1:4]
 
 U0, U1, V0, V1 = -1.7, 2.7, -0.3, 1.6
 PX = 900                    # pixels per art width
-SMALL_PX = 420
+SMALL_PX = 560
+NIGHT = (15, 7, 4)          # the page background (blue, green, red); the far ends fade to it
+ENDS = 0.08                 # only a very wide and short window can show them
 SIDES = ((0.0, 0.29), (0.72, 1.0))  # parts of the art with no cassette, for the surface detail
 STRIP, OVERLAP = 0.15, 0.06
 TABLE = 0.8                 # where the wall meets the table
@@ -139,7 +141,8 @@ scene = scene * (1 - m[..., None]) + full * m[..., None]
 
 # Fine grain keeps the dark gradients from showing bands.
 scene += rng.normal(0, GRAIN, (H, W, 1))
-scene = np.clip(scene, 0, 255)
+ends = np.clip(np.minimum(np.arange(W), W - 1 - np.arange(W)) / (ENDS * W), 0, 1)[None, :, None]
+scene = np.clip(scene * ends + np.float32(NIGHT) * (1 - ends), 0, 255)
 cv2.imwrite(out_large, np.round(scene).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 94])
 small = cv2.resize(scene, (round((U1 - U0) * SMALL_PX), round((V1 - V0) * SMALL_PX)), interpolation=cv2.INTER_AREA)
 cv2.imwrite(out_small, np.round(small).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 94])

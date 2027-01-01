@@ -1,5 +1,5 @@
 # Makes the two images for the hero intro, where the tape flies out of the cassette and forms the head:
-#   media/cover-art-notape.jpg  the cover art with the head tape and the voice wave painted out
+#   .build/cover-art-notape.jpg  the cover art with the head tape and the voice wave painted out
 #   media/tape-map.png          for each pixel, when it appears during the intro (0 = from the start, 255 = last)
 # The tape is revealed from both reels to the top of the head, then the voice wave leaves the mouth.
 # Run by build-media.sh. Positions are fractions of the square art, measured from album-cover-art-no-text.png.

@@ -286,6 +286,7 @@ age.addEventListener("input", () => {
   $("[data-age-label]").textContent = ageLabel(v);
   age.setAttribute("aria-valuetext", ageLabel(v));
   document.body.style.setProperty("--age", v / 100);
+  document.body.classList.toggle("is-aged", v > 0);
 });
 age.addEventListener("change", () => deck.applyAge());
 age.setAttribute("aria-valuetext", ageLabel(0));
@@ -352,14 +353,14 @@ const reveal = new IntersectionObserver((entries) => {
 }, { rootMargin: "0px 0px -15% 0px" });
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const story = $(".story");
-const storySvg = $(".story-tape");
-const storyPath = $("[data-story-path]");
-let storyLength = 0;
+const storyTape = $(".story-tape");
+const storySvg = $(".story-tape svg");
 // A meandering strip of tape, sized in pixels so the line keeps an even width.
 function layoutStory() {
-  const w = storySvg.clientWidth;
+  const style = getComputedStyle(storySvg);
+  const w = storySvg.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
   const h = storySvg.clientHeight;
-  if (!w || !h) return;
+  if (!(w > 0) || !h) return;
   storySvg.setAttribute("viewBox", `0 0 ${w} ${h}`);
   $("[data-story-gradient]").setAttribute("y2", h);
   const cx = w / 2;
@@ -371,30 +372,48 @@ function layoutStory() {
     const x = cx + (i % 2 ? -swing : swing);
     d += ` C${x} ${i * seg + seg / 3} ${x} ${i * seg + (2 * seg) / 3} ${cx} ${(i + 1) * seg}`;
   }
-  storyPath.setAttribute("d", d);
-  storyLength = storyPath.getTotalLength();
-  storyPath.style.strokeDasharray = storyLength;
+  $$("[data-story-path]").forEach((path) => path.setAttribute("d", d));
+  drawStory();
 }
-new ResizeObserver(layoutStory).observe(storySvg);
+// Uncovers the tape as the reader scrolls. See .story-tape in styles.css.
 function drawStory() {
   const box = story.getBoundingClientRect();
   const p = reduceMotion.matches ? 1 : Math.min(1, Math.max(0, (innerHeight * 0.65 - box.top) / box.height));
-  storyPath.style.strokeDashoffset = (storyLength * (1 - p)).toFixed(1);
+  const covered = Math.round(storyTape.offsetHeight * (1 - p));
+  storyTape.style.transform = `translateY(${-covered}px)`;
+  storySvg.style.transform = `translateY(${covered}px)`;
 }
+new ResizeObserver(layoutStory).observe(storySvg);
+let storyDue = false;
+addEventListener("scroll", () => (storyDue = true), { passive: true });
 
+// Touch screens draw at most 30 times a second, which looks the same here and halves the work. Scrolling is not limited.
+const FRAME_MS = matchMedia("(pointer: coarse)").matches ? 1000 / 30 : 0;
+const counter = $("[data-counter]");
+const miniProgress = $("[data-mini-progress]");
 let last = performance.now();
 function loop(now) {
+  requestAnimationFrame(loop);
+  if (storyDue) {
+    storyDue = false;
+    drawStory();
+  }
+  if (now - last < FRAME_MS - 4) return;
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
-  const t = now / 1000;
-  const lv = deck.levels();
-  hero.frame(dt, t, lv);
-  const sideP = cassette.frame(dt, t, lv);
-  setText("[data-counter]", String(Math.floor(sideP * 999)).padStart(3, "0"));
-  const d = deck.audio.duration || deck.track.seconds;
-  $("[data-mini-progress]").style.transform = `scaleX(${(deck.audio.currentTime / d || 0).toFixed(4)})`;
-  drawStory();
-  requestAnimationFrame(loop);
+  // The opening animation has the screen to itself.
+  if (document.documentElement.classList.contains("tape-intro")) return;
+  const lv = hero.visible || cassette.visible ? deck.levels() : null;
+  hero.frame(dt, now / 1000, lv);
+  const sideP = cassette.frame(dt, lv);
+  if (sideP !== null) {
+    const count = String(Math.floor(sideP * 999)).padStart(3, "0");
+    if (counter.textContent !== count) counter.textContent = count;
+  }
+  if (!$("[data-mini]").hidden) {
+    const d = deck.audio.duration || deck.track.seconds;
+    miniProgress.style.transform = `scaleX(${(deck.audio.currentTime / d || 0).toFixed(4)})`;
+  }
 }
 
 // The label is measured, so fit it again when its font arrives.

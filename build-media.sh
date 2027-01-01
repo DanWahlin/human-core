@@ -10,20 +10,23 @@ DEMO_DIR="${DEMO_DIR:-}" # optional folder with demos that are not on the blog, 
 ALBUM_LUFS=-12
 ROOT="${0:A:h}"
 OUT="$ROOT/site/media"
+WORK="$ROOT/.build" # pictures that other steps need, but the site does not
 
-mkdir -p "$OUT/audio" "$OUT/demos"
+mkdir -p "$OUT/audio" "$OUT/demos" "$WORK"
 jpeg() { sips -s format jpeg -s formatOptions "$3" -Z "$2" "$ART/$1" --out "$OUT/$4" >/dev/null; }
-jpeg album-cover-art-no-text.png 2400 82 cover-art.jpg
+sips -s format jpeg -s formatOptions 92 -Z 2400 "$ART/album-cover-art-no-text.png" --out "$WORK/cover-art.jpg" >/dev/null
 jpeg a-voice-came-from-yesterday-cover-human-core.jpg 1200 85 cover.jpg
 jpeg a-voice-came-from-yesterday-cover-human-core.jpg 600 85 cover-small.jpg
 jpeg human-core-artist-image-no-text.png 1024 85 artist.jpg
 sips -s format png -Z 256 "$ART/album-cover-art-no-text.png" --out "$OUT/icon.png" >/dev/null
 # The opening animation: the art without the head tape, and when each part of the tape appears.
 uv run --quiet --no-project --with opencv-python-headless --with scikit-image --with scipy --with numpy \
-  python "$ROOT/tools/tape-intro.py" "$OUT/cover-art.jpg" "$OUT/cover-art-notape.jpg" "$OUT/tape-map.png"
+  python "$ROOT/tools/tape-intro.py" "$WORK/cover-art.jpg" "$WORK/cover-art-notape.jpg" "$OUT/tape-map.png"
+uv run --quiet --no-project --with opencv-python-headless --with numpy \
+  python "$ROOT/tools/hero-art.py" "$WORK/cover-art.jpg" "$WORK/cover-art-notape.jpg" "$OUT"
 # The wall and the table behind the cover art, continued to the full width of the page.
 uv run --quiet --no-project --with opencv-python-headless --with numpy \
-  python "$ROOT/tools/wide-scene.py" "$OUT/cover-art-notape.jpg" "$OUT/scene.webp" "$OUT/scene-small.webp"
+  python "$ROOT/tools/wide-scene.py" "$WORK/cover-art-notape.jpg" "$OUT/scene.webp" "$OUT/scene-small.webp"
 
 # The site plays the songs as NN.mp3, in album order.
 rm -f "$OUT"/audio/*.mp3(N)

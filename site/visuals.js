@@ -1,7 +1,6 @@
 // The two moving pictures: the voice signal on the cover, and the cassette.
 
 const AMBER = "255, 169, 77";
-const BLUE = "91, 155, 255";
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
 // Where things are in the square cover art, as fractions of its width and height (measured from the image).
@@ -17,6 +16,28 @@ const HEAD_CENTER_U = 0.51;
 // The wide backdrop, in the same units: the art's wall and table, continued past its edges (tools/wide-scene.py).
 const SCENE = { u0: -1.7, u1: 2.7, v0: -0.3, v1: 1.6 };
 
+// The voice wave's canvas covers only the wave: this far above and below the mouth, as a share of the art,
+// and this many pixels to the left of the mouth for the sparks.
+const WAVE_REACH = 0.1;
+const SPARK_REACH = 300;
+const BARS = 64;
+const GLOW = 18; // room around a drawn shape for its glow, in CSS pixels
+
+// A shape with its glow, drawn once and then copied. Blurring every bar in every frame is far too slow on a tablet.
+function glowing(width, height, scale, draw) {
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.ceil((width + 2 * GLOW) * scale);
+  canvas.height = Math.ceil((height + 2 * GLOW) * scale);
+  const c = canvas.getContext("2d");
+  c.scale(scale, scale);
+  c.translate(GLOW, GLOW);
+  c.fillStyle = `rgb(${AMBER})`;
+  c.shadowColor = `rgba(${AMBER}, 0.9)`;
+  c.shadowBlur = 10; // in real pixels, as on the canvas before
+  draw(c);
+  return canvas;
+}
+
 export class HeroSignal {
   constructor(canvas, deck, { art, scene, text }) {
     this.canvas = canvas;
@@ -29,24 +50,51 @@ export class HeroSignal {
     scene.decode().then(loaded, () => {});
     this.text = text;
     this.hero = canvas.parentElement;
+    this.glow = this.hero.querySelector(".hero-glow");
     this.level = 0;
     this.bass = 0;
     this.sparks = [];
     this.visible = true;
     const ro = new ResizeObserver(() => this.resize());
-    ro.observe(canvas);
     ro.observe(text);
-    new IntersectionObserver(([entry]) => (this.visible = entry.isIntersecting)).observe(canvas);
+    ro.observe(this.hero);
+    // A section that only touches the edge of the screen counts as intersecting, so check the visible part.
+    new IntersectionObserver((entries) => (this.visible = entries.at(-1).intersectionRatio > 0), { threshold: [0, 0.01] }).observe(this.hero);
   }
 
   resize() {
-    const dpr = Math.min(devicePixelRatio || 1, 2);
-    this.w = this.canvas.clientWidth;
-    this.h = this.canvas.clientHeight;
-    this.canvas.width = Math.round(this.w * dpr);
-    this.canvas.height = Math.round(this.h * dpr);
-    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.w = this.hero.clientWidth;
+    this.h = this.hero.clientHeight;
     this.layoutArt();
+    this.layoutSignal();
+  }
+
+  layoutSignal() {
+    const scale = Math.min(devicePixelRatio || 1, 2);
+    const [mx, my] = this.at(MOUTH.u, MOUTH.v);
+    const [sx] = this.at(WAVE_START, MOUTH.v);
+    const left = Math.floor(Math.max(0, Math.min(sx - GLOW, mx - SPARK_REACH)));
+    const reach = this.s * WAVE_REACH + GLOW;
+    const top = Math.floor(my - reach);
+    const width = Math.ceil(mx + GLOW - left);
+    const height = Math.ceil(reach * 2);
+    Object.assign(this.canvas, { width: Math.round(width * scale), height: Math.round(height * scale) });
+    Object.assign(this.canvas.style, { width: `${width}px`, height: `${height}px`, transform: `translate(${left}px, ${top}px)` });
+    this.ctx.setTransform(scale, 0, 0, scale, -left * scale, -top * scale);
+    this.area = { left, top, width, height };
+
+    const r = this.s * 0.32;
+    const [hx, hy] = this.at(HEAD.u, HEAD.v);
+    Object.assign(this.glow.style, { width: `${2 * r}px`, height: `${2 * r}px`, transform: `translate(${hx - r}px, ${hy - r}px)` });
+
+    this.barWidth = Math.max(1, this.s * 0.0016);
+    this.barHeight = this.s * 0.06;
+    this.bar = glowing(this.barWidth, this.barHeight, scale, (c) => c.fillRect(0, 0, this.barWidth, this.barHeight));
+    this.spark = glowing(4, 4, scale, (c) => {
+      c.beginPath();
+      c.arc(2, 2, 2, 0, Math.PI * 2);
+      c.fill();
+    });
   }
 
   // Size the art so the head and cassette fill the space above the title, with the head on the
@@ -86,61 +134,62 @@ export class HeroSignal {
     this.level += ((lv ? Math.min(1, lv.rms * 3.2) : 0) - this.level) * ease;
     this.bass += ((lv ? lv.bass : 0) - this.bass) * ease;
 
-    const c = this.ctx;
-    c.clearRect(0, 0, this.w, this.h);
-    c.globalCompositeOperation = "lighter";
-
     // The head breathes with the low end.
-    const [hx, hy] = this.at(HEAD.u, HEAD.v);
-    const glow = c.createRadialGradient(hx, hy, 0, hx, hy, this.s * 0.32);
-    glow.addColorStop(0, `rgba(${BLUE}, ${0.16 * this.bass ** 1.5})`);
-    glow.addColorStop(1, `rgba(${BLUE}, 0)`);
-    c.fillStyle = glow;
-    c.fillRect(0, 0, this.w, this.h);
+    const breath = (0.16 * this.bass ** 1.5).toFixed(3);
+    if (breath !== this.breath) this.glow.style.opacity = this.breath = breath;
+
+    const c = this.ctx;
+    const { left, top, width, height } = this.area;
+    c.clearRect(left, top, width, height);
+    c.globalCompositeOperation = "lighter";
 
     // The voice wave from the mouth.
     const [mx, my] = this.at(MOUTH.u, MOUTH.v);
     const [sx] = this.at(WAVE_START, MOUTH.v);
-    const bars = 64;
     const idle = reducedMotion.matches ? 0 : 0.12 + 0.06 * Math.sin(t * 1.7);
-    c.shadowColor = `rgba(${AMBER}, 0.9)`;
-    c.shadowBlur = 10;
-    c.lineCap = "round";
-    for (let i = 0; i < bars; i++) {
-      const f = i / (bars - 1);
+    for (let i = 0; i < BARS; i++) {
+      const f = i / (BARS - 1);
       const x = sx + (mx - sx) * f;
       const envelope = Math.sin(Math.PI * Math.min(1, f * 1.08)) ** 1.4;
       const bin = lv ? lv.freq[2 + Math.floor((1 - f) ** 1.6 * 180)] / 255 : 0;
       const jitter = reducedMotion.matches ? 1 : 0.75 + 0.25 * Math.sin(t * 9 + i * 1.7);
       const amp = this.s * 0.045 * envelope * (idle * jitter + bin * this.level * 1.6);
-      if (amp < 0.4) continue;
-      c.strokeStyle = `rgba(${AMBER}, ${0.25 + 0.6 * Math.min(1, amp / (this.s * 0.02))})`;
-      c.lineWidth = Math.max(1, this.s * 0.0016);
-      c.beginPath();
-      c.moveTo(x, my - amp);
-      c.lineTo(x, my + amp);
-      c.stroke();
+      if (!(amp >= 0.4)) continue;
+      c.globalAlpha = 0.25 + 0.6 * Math.min(1, amp / (this.s * 0.02));
+      this.drawBar(x, my, amp);
     }
 
     // Sparks leave the mouth and drift into yesterday.
     if (!reducedMotion.matches) {
-      if (lv && Math.random() < this.level * 1.4) {
+      if (lv && Math.random() < this.level * 1.4 * Math.min(2, dt * 60)) {
         this.sparks.push({ x: mx - 6, y: my + (Math.random() - 0.5) * this.s * 0.02, vx: -(40 + Math.random() * 120), vy: (Math.random() - 0.5) * 18, life: 1 });
       }
-      c.shadowBlur = 8;
       for (const p of this.sparks) {
         p.x += p.vx * dt;
-        p.y += p.vy * dt + Math.sin(t * 3 + p.x * 0.05) * 0.3;
+        p.y += p.vy * dt + Math.sin(t * 3 + p.x * 0.05) * 18 * dt;
         p.life -= dt * 0.55;
-        c.fillStyle = `rgba(${AMBER}, ${Math.max(0, p.life) * 0.9})`;
-        c.beginPath();
-        c.arc(p.x, p.y, 1.4 + p.life, 0, Math.PI * 2);
-        c.fill();
+        const size = (4 + 2 * GLOW) * ((1.4 + p.life) / 2);
+        c.globalAlpha = Math.max(0, p.life) * 0.9;
+        c.drawImage(this.spark, p.x - size / 2, p.y - size / 2, size, size);
       }
       this.sparks = this.sparks.filter((p) => p.life > 0 && p.x > -10);
     }
-    c.shadowBlur = 0;
+    c.globalAlpha = 1;
     c.globalCompositeOperation = "source-over";
+  }
+
+  // The ends of the ready-made bar keep their shape, and only the middle stretches to the height needed.
+  drawBar(x, y, amp) {
+    const c = this.ctx;
+    const k = this.bar.height / (this.barHeight + 2 * GLOW);
+    const w = this.bar.width / k;
+    const end = GLOW + Math.min(amp, this.barHeight / 2);
+    const middle = 2 * (GLOW + amp) - 2 * end;
+    const px = x - w / 2;
+    const py = y - amp - GLOW;
+    c.drawImage(this.bar, 0, 0, this.bar.width, end * k, px, py, w, end);
+    if (middle > 0) c.drawImage(this.bar, 0, this.bar.height / 2, this.bar.width, 1, px, py + end, w, middle);
+    c.drawImage(this.bar, 0, this.bar.height - end * k, this.bar.width, end * k, px, py + end + middle, w, end);
   }
 }
 
@@ -159,7 +208,9 @@ export class Cassette {
     this.packs = { left: this.q('[data-pack="left"]'), right: this.q('[data-pack="right"]') };
     this.hubs = { left: this.q('[data-hub="left"]'), right: this.q('[data-hub="right"]') };
     this.tape = this.q("[data-tape]");
-    this.signal = this.q("[data-tape-signal]");
+    this.signals = [...svg.querySelectorAll("[data-tape-signal]")]; // the glow and the line
+    this.visible = true;
+    new IntersectionObserver((entries) => (this.visible = entries.at(-1).isIntersecting)).observe(svg);
     this.angle = { left: 0, right: 0 };
     // Running total of each side, so the tape moves from reel to reel across a whole side.
     this.sides = {};
@@ -177,8 +228,13 @@ export class Cassette {
     return (track.sideStart + now) / this.sides[track.side].total;
   }
 
-  frame(dt, t, lv) {
+  // Draws only what can have changed: every frame while it plays, and otherwise only when the place on the tape moves.
+  frame(dt, lv) {
+    if (!this.visible) return null;
     const p = this.sideProgress();
+    const still = !lv && p === this.drawn;
+    this.drawn = lv ? -1 : p;
+    if (still) return p;
     const area = (share) => Math.sqrt(REEL.min ** 2 + (REEL.max ** 2 - REEL.min ** 2) * share);
     const r = { left: area(1 - p), right: area(p) };
     const spinning = this.deck.playing && !reducedMotion.matches;
@@ -206,8 +262,11 @@ export class Cassette {
       const y = GUIDE_Y + v * WAVE_HEIGHT * taper;
       pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
     }
-    this.signal.setAttribute("points", pts.join(" "));
-    this.signal.style.opacity = lv ? 1 : 0.35;
+    const line = pts.join(" ");
+    for (const signal of this.signals) {
+      signal.setAttribute("points", line);
+      signal.style.opacity = lv ? 1 : 0.35;
+    }
     return p;
   }
 }

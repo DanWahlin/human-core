@@ -23,7 +23,14 @@
   /* Above and below each section, so the gap between two sections is twice this. */
   --section-pad: clamp(1.75rem, 4vw, 3rem);
   --age: 0;
+  --art-full: url("media/hero-full.webp");
+  --art-bare: url("media/hero-bare.webp");
   color-scheme: dark;
+}
+
+/* Phones, tablets, and car screens: smaller pictures. The same test is in index.html and intro.js. */
+@media (pointer: coarse), (max-width: 700px) {
+  :root { --art-full: url("media/hero-full-small.webp"); --art-bare: url("media/hero-bare-small.webp"); }
 }
 
 * { box-sizing: border-box; }
@@ -74,8 +81,6 @@ button { font: inherit; color: inherit; }
   left: 0; top: 0;
   z-index: -4;
   max-width: none;
-  /* Only a very wide and short window can show the ends of the scene. */
-  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
   opacity: 0;
   transform: scale(1.04);
   transform-origin: 50% 42.1%; /* the centre of the art, so both settle together */
@@ -88,23 +93,18 @@ button { font: inherit; color: inherit; }
   position: absolute;
   left: 0; top: 0;
   z-index: -3;
-  background: url("media/cover-art.jpg") center / cover no-repeat;
-  /* The edges fade into the scene behind, which shows the same wall and table. The fade ends before the head and the wave. */
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 78%, transparent), linear-gradient(transparent, #000 12%, #000 92%, transparent);
-  -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(90deg, transparent, #000 14%, #000 78%, transparent), linear-gradient(transparent, #000 12%, #000 92%, transparent);
-  mask-composite: intersect;
+  /* The edges of the picture fade to transparent over the scene, which shows the same wall and table. */
+  background: var(--art-full) center / cover no-repeat;
   opacity: 0;
   transform: scale(1.04);
   transition: opacity 2.2s ease, transform 3s cubic-bezier(.2, .7, .2, 1);
 }
 .hero-art.is-ready { opacity: 1; transform: none; }
 /* During the intro (intro.js) the art shows only the cassette, a canvas inside it draws the tape, and the name and the live wave wait for the head. */
-html.tape-intro .hero-art { background-image: url("media/cover-art-notape.jpg"); transition: opacity .8s ease, transform 3s cubic-bezier(.2, .7, .2, 1); }
-.hero-intro { position: absolute; inset: 0; width: 100%; height: 100%; display: block; transition: opacity .6s ease; }
+html.tape-intro .hero-art { background-image: var(--art-bare); transition: opacity .8s ease, transform 3s cubic-bezier(.2, .7, .2, 1); }
+.hero-intro { position: absolute; display: block; transition: opacity .6s ease; }
 .hero-intro.is-done { opacity: 0; }
-.hero-signal { transition: opacity 1.2s ease; }
-html.tape-intro .hero-signal, html.tape-intro .wordmark { opacity: 0; transition: none; }
+html.tape-intro .hero-signal, html.tape-intro .hero-glow, html.tape-intro .wordmark { opacity: 0; transition: none; }
 .hero::after {
   content: "";
   position: absolute;
@@ -113,7 +113,10 @@ html.tape-intro .hero-signal, html.tape-intro .wordmark { opacity: 0; transition
   background: linear-gradient(180deg, rgba(4, 7, 15, .4) 0%, transparent 18%, transparent 66%, rgba(4, 7, 15, .6) 84%, var(--night) 100%);
   pointer-events: none;
 }
-.hero-signal { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+/* Only as large as the voice wave, and placed by HeroSignal. A canvas over the whole hero is too slow on tablets. */
+.hero-signal { position: absolute; left: 0; top: 0; z-index: -1; pointer-events: none; transition: opacity 1.2s ease; }
+/* The head breathes with the low end. Only its opacity changes, so nothing is painted again. */
+.hero-glow { position: absolute; left: 0; top: 0; z-index: -1; pointer-events: none; opacity: 0; will-change: opacity; background: radial-gradient(closest-side, rgb(91, 155, 255), transparent); }
 /* The name sits inside the head, as its core. HeroSignal sets --core-x, --core-y, and --art-s. */
 .wordmark {
   position: absolute;
@@ -146,8 +149,7 @@ html.tape-intro .hero-signal, html.tape-intro .wordmark { opacity: 0; transition
   padding: .95rem 1.8rem;
   border-radius: 999px;
   border: 1px solid rgba(255, 169, 77, .7);
-  background: rgba(10, 20, 40, .55);
-  backdrop-filter: blur(6px);
+  background: rgba(8, 15, 30, .72);
   font: 600 .85rem/1 var(--display);
   letter-spacing: .3em;
   text-transform: uppercase;
@@ -176,15 +178,16 @@ main > section { padding: var(--section-pad) clamp(1.25rem, 5vw, 4rem); max-widt
   border: 1px solid var(--line);
   box-shadow: 0 40px 80px -40px rgba(0, 0, 0, .9), inset 0 1px 0 rgba(255, 255, 255, .05);
 }
-/* The time dial ages the whole deck a little. */
-.deck::after {
+/* The time dial ages the whole deck a little. At zero these effects are off, because even an invisible one costs time. */
+.is-aged .deck::after {
   content: "";
   position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E");
   opacity: calc(var(--age) * .22);
   mix-blend-mode: overlay;
 }
-.cassette { width: 100%; height: auto; display: block; filter: sepia(calc(var(--age) * .45)) saturate(calc(1 - var(--age) * .25)); transition: filter .3s; }
+.cassette { width: 100%; height: auto; display: block; }
+.is-aged .cassette { filter: sepia(calc(var(--age) * .45)) saturate(calc(1 - var(--age) * .25)); }
 .cassette .shell-edge { fill: none; stroke: rgba(255, 255, 255, .06); }
 .cassette .tab { fill: #05070b; }
 .cassette .label { stroke: rgba(0, 0, 0, .25); }
@@ -211,6 +214,7 @@ main > section { padding: var(--section-pad) clamp(1.25rem, 5vw, 4rem); max-widt
 .cassette .roller { fill: #20242d; stroke: #4a5160; }
 .cassette .tape { fill: none; stroke: #6b3f1d; stroke-width: 3; }
 .cassette .tape-signal { fill: none; stroke: var(--amber); stroke-width: 2.2; stroke-linejoin: round; transition: opacity .4s; }
+.cassette .tape-glow { stroke: rgba(255, 169, 77, .3); stroke-width: 8; }
 .cassette .head-gap { stroke: #4a5160; stroke-width: 1; }
 .cassette .plate { stroke: rgba(255, 255, 255, .08); }
 .cassette .gloss { pointer-events: none; }
@@ -369,18 +373,23 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border-radius
 [aria-current="true"] .t-name small { color: var(--amber); }
 .t-len { font: .8rem var(--mono); opacity: .65; }
 .eq { display: inline-flex; gap: 2px; align-items: flex-end; height: 14px; visibility: hidden; }
-.eq i { width: 3px; height: 30%; background: var(--amber); border-radius: 1px; }
+.eq i { width: 3px; height: 100%; transform: scaleY(.3); transform-origin: bottom; background: var(--amber); border-radius: 1px; }
 [aria-current="true"] .eq { visibility: visible; }
 .is-playing [aria-current="true"] .eq i { animation: eq .9s ease-in-out infinite alternate; }
 .is-playing [aria-current="true"] .eq i:nth-child(2) { animation-delay: -.3s; }
 .is-playing [aria-current="true"] .eq i:nth-child(3) { animation-delay: -.6s; }
-@keyframes eq { from { height: 20%; } to { height: 100%; } }
+@keyframes eq { from { transform: scaleY(.2); } to { transform: none; } }
 
 /* Story */
 /* The tape starts under the heading: the section's top padding plus the heading and its margin. */
 .story { position: relative; --tape-top: calc(var(--section-pad) + 4rem); }
-.story-tape { position: absolute; left: clamp(0rem, 4vw, 3rem); top: var(--tape-top); width: clamp(60px, 14vw, 180px); height: calc(100% - var(--tape-top)); overflow: visible; pointer-events: none; }
-.story-tape path { fill: none; stroke: url(#tape-line); stroke-width: 5; stroke-linecap: round; filter: drop-shadow(0 0 6px rgba(255, 169, 77, .45)); }
+/* app.js reveals the tape on scroll: it moves this box up and the drawing inside it down by the same amount, so the
+   drawing stays in place while the box uncovers it. Nothing is painted again. The margin leaves room for the glow. */
+.story-tape { --room: 14px; position: absolute; left: calc(clamp(0rem, 4vw, 3rem) - var(--room)); top: var(--tape-top); width: calc(clamp(60px, 14vw, 180px) + 2 * var(--room)); height: calc(100% - var(--tape-top)); overflow: hidden; pointer-events: none; will-change: transform; }
+.story-tape svg { display: block; width: 100%; height: 100%; padding: 0 var(--room); overflow: visible; will-change: transform; }
+.story-tape path { fill: none; stroke: url(#tape-line); stroke-width: 5; stroke-linecap: round; }
+.story-tape .story-glow { stroke: rgba(255, 169, 77, .1); stroke-width: 20; }
+.story-tape .story-glow + .story-glow { stroke: rgba(255, 169, 77, .16); stroke-width: 11; }
 .beats { margin-left: clamp(4.5rem, 18vw, 15rem); }
 .beat {
   margin: 0 0 clamp(4rem, 14vh, 9rem);
@@ -476,8 +485,7 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border-radius
   width: min(92vw, 440px);
   padding: .55rem 1rem .55rem .55rem;
   border-radius: 999px;
-  background: rgba(10, 20, 40, .85);
-  backdrop-filter: blur(10px);
+  background: rgba(10, 20, 40, .96);
   border: 1px solid rgba(255, 169, 77, .35);
   box-shadow: 0 10px 30px rgba(0, 0, 0, .6);
 }
@@ -509,9 +517,13 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border-radius
   .picker-lists { grid-template-columns: 1fr; }
   .label-pick { height: 13%; top: 16%; }
 }
+/* A moving blur is slow on tablets, so there the lines only fade and rise. */
+@media (pointer: coarse) {
+  .reveal-ready .beat:not(.is-visible) { filter: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .beat, .remained, .people li, .made-steps li { transition: none; }
   .hero-art, .hero-scene, .wordmark { transition: none; transform: none; }
-  .is-playing [aria-current="true"] .eq i { animation: none; height: 70%; }
+  .is-playing [aria-current="true"] .eq i { animation: none; transform: scaleY(.7); }
 }
