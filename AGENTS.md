@@ -26,7 +26,7 @@ Some values are in two places. Change them together:
 | --- | --- |
 | The test for the side-by-side layout (`min-aspect-ratio: 5/4`) | `sideBySide` in `visuals.js`, and the media query in `styles.css` |
 | The test for small pictures (`pointer: coarse`, `max-width: 700px`) | `intro.js`, `styles.css`, and the `preload` and `source` tags in `index.html` |
-| The place of the mouth in the art | `TO` in `tools/move-wave.py`, `MOUTH` in `visuals.js`, and `--y` and `--x` of `.letter` in `styles.css` |
+| The place of the mouth in the art | the artwork in the audio-mastering repo, `MOUTH` in `visuals.js`, and `--y` and `--x` of `.letter` in `styles.css` |
 | The words the head says | `SYLLABLES` in `visuals.js`, `splitTitle` in `intro.js`, and the `h1` in `index.html` |
 
 The opening uses two classes on `<html>`. `before-voice` hides the name and the title until the head speaks. `tape-intro` stays until the head is complete and the wave is at rest. Every path that skips the opening must remove both, or the title stays hidden until a 9-second timer in `index.html` shows it.
