@@ -68,7 +68,7 @@ function renderStatic() {
     ? `Out ${new Date(`${ALBUM.releaseDate}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}`
     : "Coming soon";
   setText("[data-release]", release);
-  setText("[data-domain]", ALBUM.domain);
+  Object.assign($("[data-follow]"), { href: ALBUM.follow.url, textContent: ALBUM.follow.text });
   setText("[data-demo-note]", DEMO_NOTE);
   $("[data-links]").replaceChildren(...ALBUM.links.map(({ name, url }) => {
     const li = document.createElement("li");

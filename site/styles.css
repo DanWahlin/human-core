@@ -476,7 +476,9 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border-radius
 .footer .release { margin-top: .4rem; }
 .links { list-style: none; padding: 0; margin: .8rem 0 0; display: flex; gap: 1rem; flex-wrap: wrap; }
 .links a { color: var(--amber); }
-.footer-domain { margin: .8rem 0 0; color: var(--muted); letter-spacing: .2em; font: 500 .85rem var(--display); }
+.footer-follow { margin: .9rem 0 0; }
+.footer-follow a { display: inline-block; padding: .7rem 1.2rem; border: 1px solid rgba(255, 169, 77, .7); border-radius: 999px; color: var(--text); text-decoration: none; transition: background .2s; }
+.footer-follow a:hover { background: rgba(255, 169, 77, .16); }
 
 /* Mini player when the deck is off screen */
 .mini {

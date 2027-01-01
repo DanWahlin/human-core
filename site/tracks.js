@@ -6,7 +6,8 @@
 export const ALBUM = {
   artist: "Human Core",
   title: "A Voice Came from Yesterday",
-  domain: "humancore.band",
+  // The link at the bottom of the page.
+  follow: { text: "Follow Dan on X for the release", url: "https://x.com/danwahlin" },
   // Set to a date such as "2027-01-29" once the release date is final. Empty shows "Coming soon".
   releaseDate: "",
   // Add store links once the release is live, for example { name: "Spotify", url: "https://..." }.
