@@ -20,6 +20,8 @@ jpeg a-voice-came-from-yesterday-cover-human-core.jpg 1200 85 cover.jpg
 jpeg a-voice-came-from-yesterday-cover-human-core.jpg 600 85 cover-small.jpg
 jpeg human-core-artist-image-no-text.png 1024 85 artist.jpg
 sips -s format png -Z 256 "$ART/album-cover-art-no-text.png" --out "$OUT/icon.png" >/dev/null
+# The site's art has the voice wave at the opening of the mouth. The album cover keeps the original picture.
+uv run --quiet --no-project --with opencv-python-headless --with numpy python "$ROOT/tools/move-wave.py" "$WORK/cover-art.jpg"
 # The opening animation: the art without the head tape, and when each part of the tape appears.
 uv run --quiet --no-project --with opencv-python-headless --with scikit-image --with scipy --with numpy \
   python "$ROOT/tools/tape-intro.py" "$WORK/cover-art.jpg" "$WORK/cover-art-notape.jpg" "$OUT/tape-map.png"

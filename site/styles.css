@@ -145,8 +145,8 @@ html.before-voice .hero-bottom:not(:focus-within) { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
   .wordmark { --start: 0s; --step: 65ms; }
   .letter { --wait: calc(var(--start) + var(--order) * var(--step)); --x: calc(-5.6em - var(--from-middle) * 1.15em); }
-  .human .letter { --y: 4.3em; }
-  .core .letter { --y: 2.95em; }
+  .human .letter { --y: 3.93em; }
+  .core .letter { --y: 2.58em; }
   html:not(.before-voice) .wordmark.is-ready .letter i { animation: voice-in .85s cubic-bezier(.3, .6, .3, 1) var(--wait) backwards; }
   html:not(.before-voice) .wordmark.is-ready .letter i::before { animation: voice-bar 1.35s ease-in-out var(--wait) backwards; }
   html:not(.before-voice) .wordmark.is-ready .letter b { animation: letter-open .6s cubic-bezier(.2, .8, .3, 1) calc(var(--wait) + 1.18s) backwards; }

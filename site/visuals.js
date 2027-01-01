@@ -4,7 +4,7 @@ const AMBER = "255, 169, 77";
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
 // Where things are in the square cover art, as fractions of its width and height (measured from the image).
-export const MOUTH = { u: 0.322, v: 0.4985 };
+export const MOUTH = { u: 0.322, v: 0.486 };
 const WAVE_START = 0.115;
 // The first words, in the rhythm of "A voice came from yes-ter-day": [seconds, strength] of each syllable.
 export const SYLLABLES = [[0, 0.55], [0.2, 1], [0.48, 0.75], [0.7, 0.5], [0.92, 1], [1.12, 0.6], [1.3, 0.9]];
