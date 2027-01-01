@@ -24,8 +24,14 @@
 <link rel="preload" as="image" href="media/hero-bare-small.webp" media="(pointer: coarse), (max-width: 700px)">
 <link rel="preload" as="image" href="media/hero-bare.webp" media="(pointer: fine) and (min-width: 700.1px)">
 <link rel="preload" as="font" type="font/woff2" href="fonts/figtree.woff2" crossorigin>
-<!-- Set before the first paint, so the page never shows the tape before the intro (intro.js) draws it. -->
-<script>if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("tape-intro", "before-voice");</script>
+<!-- Set before the first paint, so the page never shows the tape before the intro (intro.js) draws it.
+     The timer shows the name and the title even if the scripts do not load. -->
+<script>
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  document.documentElement.classList.add("tape-intro", "before-voice");
+  setTimeout(() => document.documentElement.classList.remove("before-voice"), 9000);
+}
+</script>
 <script type="module" src="app.js"></script>
 </head>
 <body>

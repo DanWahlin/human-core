@@ -20,6 +20,7 @@ const TAPE_SECONDS = 2.5;
 const TAPE_END = 0.865;
 const VOICE_SECONDS = 2.3; // from the first syllable until the wave rests in its place
 const FADE_OUT = 600;
+const LOAD_LIMIT = 4000;
 
 const VERTEX = `
 attribute vec2 pos;
@@ -113,6 +114,9 @@ async function load(src, options) {
   return createImageBitmap(await response.blob(), options);
 }
 
+// On a slow connection, skip the intro rather than keep the title waiting.
+const tooSlow = () => new Promise((_, reject) => setTimeout(() => reject(new Error("intro images too slow")), LOAD_LIMIT));
+
 function shader(gl, type, source) {
   const s = gl.createShader(type);
   gl.shaderSource(s, source);
@@ -130,26 +134,46 @@ function texture(gl, unit, img) {
   }
 }
 
-// Puts each letter of the name in its own box with a bar of sound, for the animation in styles.css that follows the tape:
-// the voice enters the head at the mouth, and its bars become the letters. Screen readers get the whole words.
+// One letter in its own box, with a bar of sound that opens into it. The animations are in styles.css.
+function letterBox(letter, vars) {
+  const box = Object.assign(document.createElement("span"), { className: "letter" });
+  for (const [name, value] of Object.entries(vars)) box.style.setProperty(name, value);
+  box.append(document.createElement("i"), Object.assign(document.createElement("b"), { textContent: letter }));
+  return box;
+}
+
+// Shows the letters in place of the text. Screen readers still get the whole words.
+function showLetters(element, nodes) {
+  const letters = document.createElement("span");
+  letters.setAttribute("aria-hidden", "true");
+  letters.append(...nodes);
+  element.replaceChildren(Object.assign(document.createElement("span"), { className: "visually-hidden", textContent: element.textContent }), letters);
+}
+
+// The name: the voice enters the head at the mouth, and its bars become the letters.
 export function splitName(wordmark) {
   let order = 0;
   for (const word of wordmark.querySelectorAll(".human, .core")) {
-    const text = word.textContent;
-    const letters = document.createElement("span");
-    letters.setAttribute("aria-hidden", "true");
-    letters.append(...[...text].map((letter, i) => {
-      const box = Object.assign(document.createElement("span"), { className: "letter" });
-      box.style.setProperty("--order", order++);
-      box.style.setProperty("--from-middle", i - (text.length - 1) / 2);
-      box.append(document.createElement("i"), Object.assign(document.createElement("b"), { textContent: letter }));
-      return box;
-    }));
-    word.replaceChildren(Object.assign(document.createElement("span"), { className: "visually-hidden", textContent: text }), letters);
+    const text = [...word.textContent];
+    showLetters(word, text.map((letter, i) => letterBox(letter, { "--order": order++, "--from-middle": i - (text.length - 1) / 2 })));
   }
 }
 
-// index.html sets both classes before the first paint. "before-voice" hides the name until the head speaks, and
+// The title: these are the words that the head says, so each syllable appears when it is spoken.
+export function splitTitle(title) {
+  let syllable = 0;
+  for (const line of [...title.children]) {
+    const nodes = line.textContent.replace("Yesterday", "Yes|ter|day").split(/([ |])/).flatMap((part) => {
+      if (part === "|") return [];
+      if (part === " ") return [" "];
+      const [when] = SYLLABLES[syllable++];
+      return [...part].map((letter, i) => letterBox(letter, { "--said": `${when}s`, "--order": i }));
+    });
+    showLetters(line, nodes);
+  }
+}
+
+// index.html sets both classes before the first paint. "before-voice" hides the name and the title until the head speaks, and
 // "tape-intro" keeps the art behind without its tape. Both go at once when the intro is skipped.
 const { classList } = document.documentElement;
 const startVoice = () => classList.remove("before-voice");
@@ -181,7 +205,7 @@ export async function playTapeIntro(art, onVoice) {
   let images;
   try {
     // The map holds numbers, not colours, so it must not be colour-corrected.
-    images = await Promise.all([load(FILES.full, { premultiplyAlpha: "premultiply" }), load(FILES.order, { colorSpaceConversion: "none" })]);
+    images = await Promise.race([tooSlow(), Promise.all([load(FILES.full, { premultiplyAlpha: "premultiply" }), load(FILES.order, { colorSpaceConversion: "none" })])]);
     if (Math.max(...images.map((i) => i.width)) > gl.getParameter(gl.MAX_TEXTURE_SIZE)) throw new Error("art too large");
   } catch {
     return endIntro();
