@@ -1,4 +1,6 @@
-# The site uses MP3s. The full-size masters stay on this computer.
+# No audio in Git. The recordings are on Cloudflare R2 (upload-recordings.sh).
+recordings/
+*.mp3
 *.wav
 *.flac
 

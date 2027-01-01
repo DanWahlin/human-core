@@ -1,6 +1,6 @@
 #!/bin/zsh
-# Builds site/media: the artwork, the mastered songs, and the original demos.
-# Run it again after a master or the artwork changes. Usage: zsh build-media.sh
+# Builds the artwork and the loudness data in site/media, and the songs and original demos in recordings/.
+# Run it again after a master or the artwork changes, then run upload-recordings.sh. Usage: zsh build-media.sh
 set -euo pipefail
 
 ART="${ART:-$HOME/Desktop/projects/audio-mastering/images}"
@@ -10,9 +10,10 @@ DEMO_DIR="${DEMO_DIR:-}" # optional folder with demos that are not on the blog, 
 ALBUM_LUFS=-12
 ROOT="${0:A:h}"
 OUT="$ROOT/site/media"
+REC="$ROOT/recordings" # not in Git; upload-recordings.sh sends them to Cloudflare R2
 WORK="$ROOT/.build" # pictures that other steps need, but the site does not
 
-mkdir -p "$OUT/audio" "$OUT/demos" "$WORK"
+mkdir -p "$OUT" "$REC/audio" "$REC/demos" "$WORK"
 jpeg() { sips -s format jpeg -s formatOptions "$3" -Z "$2" "$ART/$1" --out "$OUT/$4" >/dev/null; }
 sips -s format jpeg -s formatOptions 92 -Z 2400 "$ART/album-cover-art-no-text.png" --out "$WORK/cover-art.jpg" >/dev/null
 jpeg a-voice-came-from-yesterday-cover-human-core.jpg 1200 85 cover.jpg
@@ -29,21 +30,21 @@ uv run --quiet --no-project --with opencv-python-headless --with numpy \
   python "$ROOT/tools/wide-scene.py" "$WORK/cover-art-notape.jpg" "$OUT/scene.webp" "$OUT/scene-small.webp"
 
 # The site plays the songs as NN.mp3, in album order.
-rm -f "$OUT"/audio/*.mp3(N)
+rm -f "$REC"/audio/*.mp3(N)
 count=0
 for f in "$MP3"/[0-9][0-9]\ *.mp3; do
-  cp -c "$f" "$OUT/audio/${${f:t}[1,2]}.mp3"
+  cp -c "$f" "$REC/audio/${${f:t}[1,2]}.mp3"
   count=$((count + 1))
 done
 
-# The original demos, from DEMO_DIR or the blog. A demo that is already in site/media stays as it is, so delete it to
+# The original demos, from DEMO_DIR or the blog. A demo that is already in recordings stays as it is, so delete it to
 # make it again. Loud ones are turned down to the album level; quiet ones stay as they are.
 demos=(${(f)"$(grep -o 'media/demos/[a-z0-9-]*\.mp3' "$ROOT/site/tracks.js" | sort -u)"})
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 for d in $demos; do
   name="${d:t}"
-  [[ -f "$OUT/demos/$name" ]] && continue
+  [[ -f "$REC/demos/$name" ]] && continue
   if [[ -n "$DEMO_DIR" && -f "$DEMO_DIR/$name" ]]; then
     cp "$DEMO_DIR/$name" "$tmp/$name"
   else
@@ -51,8 +52,8 @@ for d in $demos; do
   fi
   lufs="$(ffmpeg -hide_banner -nostats -i "$tmp/$name" -map 0:a -af ebur128 -f null - 2>&1 | awk '/^ +I:/ {v=$2} END {print v}')"
   gain="$(awk -v a="$ALBUM_LUFS" -v i="$lufs" 'BEGIN {g = a - i; print (g < 0 ? g : 0)}')"
-  ffmpeg -v error -y -i "$tmp/$name" -map 0:a -map_metadata -1 -af "volume=${gain}dB" -c:a libmp3lame -b:a 192k "$OUT/demos/$name"
+  ffmpeg -v error -y -i "$tmp/$name" -map 0:a -map_metadata -1 -af "volume=${gain}dB" -c:a libmp3lame -b:a 192k "$REC/demos/$name"
 done
 # The loudness of each recording, for the moving pictures on phones.
-uv run --quiet --no-project --with numpy python "$ROOT/tools/levels.py" "$OUT"
-echo "Built $OUT: $count songs and ${#demos} demos"
+uv run --quiet --no-project --with numpy python "$ROOT/tools/levels.py" "$REC" "$OUT"
+echo "Built $count songs and ${#demos} demos. To publish them, run: zsh upload-recordings.sh"

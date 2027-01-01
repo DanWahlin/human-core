@@ -1,5 +1,5 @@
 import { ALBUM, STORY, MADE, TOOLS, PEOPLE, PEOPLE_INTRO, DEMO_NOTE, TRACKS } from "./tracks.js";
-import { Deck } from "./audio.js";
+import { Deck, recordingUrl } from "./audio.js";
 import { HeroSignal, Cassette } from "./visuals.js";
 import { playTapeIntro } from "./intro.js";
 
@@ -44,7 +44,7 @@ function withLinks(line) {
   return line.split(/(\[[^\]]+\]\((?:https:\/\/|media\/)[^)\s]+\))/).filter(Boolean).map((part) => {
     const m = part.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/);
     if (!m) return part;
-    const a = Object.assign(document.createElement("a"), { href: m[2], textContent: m[1] });
+    const a = Object.assign(document.createElement("a"), { href: recordingUrl(m[2]), textContent: m[1] });
     if (m[2].startsWith("media/")) a.dataset.recording = m[2];
     else Object.assign(a, { target: "_blank", rel: "noopener" });
     return a;

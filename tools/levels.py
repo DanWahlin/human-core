@@ -9,13 +9,13 @@ from pathlib import Path
 
 import numpy as np
 
-media = Path(sys.argv[1])
+recordings, media = Path(sys.argv[1]), Path(sys.argv[2])
 SR, FFT, FPS, BANDS, TOP_BIN = 48000, 2048, 12, 12, 182
 window = np.blackman(FFT)
 edges = np.linspace(2, TOP_BIN, BANDS + 1).round().astype(int)
 
 count = 0
-for song in sorted([*media.glob("audio/*.mp3"), *media.glob("demos/*.mp3")]):
+for song in sorted([*recordings.glob("audio/*.mp3"), *recordings.glob("demos/*.mp3")]):
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", song, "-map", "0:a", "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
     x = np.pad(np.frombuffer(raw, np.float32), (0, FFT))
     starts = np.arange(0, len(x) - FFT, SR / FPS).astype(int)

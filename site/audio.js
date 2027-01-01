@@ -6,6 +6,10 @@
 //
 // Dial above 0: source -> stereo width -> filters -> tape wobble -> clean/saturated blend, plus hiss -> out.
 
+// The recordings are on Cloudflare R2, not with the site. In the site's text they are media/audio/... and media/demos/...
+const RECORDINGS = "https://media.humancore.band/";
+export const recordingUrl = (path) => path.replace(/^media\//, RECORDINGS);
+
 const HISS_LEVEL = 0.018;
 const WOW_DEPTH = 0.0016;
 const FLUTTER_DEPTH = 0.00022;
@@ -54,14 +58,14 @@ export class Deck extends EventTarget {
   load(index, play) {
     this.index = (index + this.tracks.length) % this.tracks.length;
     this.recording = null;
-    this.audio.src = this.track.src;
+    this.audio.src = recordingUrl(this.track.src);
     this.dispatch("track");
     if (play) this.play();
   }
 
   playRecording(src, label) {
     this.recording = { src, label };
-    this.audio.src = src;
+    this.audio.src = recordingUrl(src);
     this.dispatch("track");
     this.play();
   }

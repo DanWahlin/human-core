@@ -9,13 +9,20 @@ It is a static site with no build step and no framework. The `site` folder is th
 | `site/tracks.js` | All the text: release date, store links, story, steps, tools, people, and the track list with song stories |
 | `site/app.js`, `site/audio.js` | The page, the player, and the time dial that makes a song sound like an old cassette |
 | `site/visuals.js`, `site/intro.js` | The live voice wave, the cassette, and the opening animation |
-| `build-media.sh`, `tools/` | Prepare the artwork, songs, demos, and loudness data in `site/media` |
+| `build-media.sh`, `tools/` | Prepare the artwork, loudness data, and recordings |
+| `upload-recordings.sh` | Sends new and changed recordings to Cloudflare R2 |
 
-## Songs and artwork
+## Recordings and artwork
 
-The songs, original demos, and artwork are in `site/media`, so the site publishes straight from this repo. Every push to `main` that changes `site` publishes it to GitHub Pages (`.github/workflows/pages.yml`).
+There is no audio in this repo. The songs, original demos, and interviews are on Cloudflare R2, in the `human-core-media` bucket, which serves them at https://media.humancore.band. R2 does not charge for downloads. The bucket's CORS rules let only https://humancore.band and the local address below use them in the player.
 
-To update them after a master or the artwork changes, run `zsh build-media.sh` on a computer that has the masters, then commit the changes. It needs macOS, [uv](https://docs.astral.sh/uv/), and [FFmpeg](https://ffmpeg.org/). To use other folders, set `MP3` (the numbered masters) and `ART` (the source artwork). Git keeps every old version of a song, so commit a song only when it is final.
+The artwork and the loudness data are in `site/media`. Every push to `main` that changes `site` publishes the site to GitHub Pages (`.github/workflows/pages.yml`).
+
+After a master or the artwork changes, on a computer that has the masters:
+
+1. Run `zsh build-media.sh`. It needs macOS, [uv](https://docs.astral.sh/uv/), and [FFmpeg](https://ffmpeg.org/). To use other folders, set `MP3` (the numbered masters) and `ART` (the source artwork). It puts the recordings in `recordings`, which Git ignores.
+2. Run `zsh upload-recordings.sh`. It sends only the recordings that changed.
+3. Commit the changes in `site/media`.
 
 ## Phones
 
